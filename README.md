@@ -25,6 +25,7 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **Ripasso di oggi** (ripetizione dilazionata): le parole sbagliate tornano subito, quelle giuste dopo 1, 3, 7, 14, 30, 60, 120 giorni, più 10 parole nuove al giorno. Lo aggiornano Memory, Mega-Quiz e dettato.
 - **Obiettivo giornaliero e serie di giorni** (🔥), comuni ai due corsi.
 - **Ripeti gli errori** del Mega-Quiz: una domanda sparisce dall'elenco quando la indovini.
+- **Pinyin anche nelle risposte**: nel Mega-Quiz "💡 Mostra Pinyin" mostra il pinyin della domanda e, sotto, quello di ogni risposta o pezzo da riordinare. Per frasi e parole del corso si usa il pinyin del libro; per il resto la libreria pinyin-pro (versione fissata nel `<head>`), corretta da alcune regole per i casi tipici (了, 地/得, 一/不, verbi ripetuti, tono neutro).
 - **Meno domande ripetute**: l'app ricorda in quale quiz è uscita ogni domanda e nei quiz successivi propone prima quelle mai viste o viste da più tempo (sincronizzato tra i dispositivi).
 - **Esercizi generati per ogni lezione Tongji**, oltre a quelli scritti a mano: significato delle frasi di dialoghi e grammatica (cinese ⇄ traduzione) e caratteri mancanti nelle parole.
 - **Dettato (听写)** nel Laboratorio Tratti: a mano (controllo dei tratti, serve la connessione la prima volta) o con la tastiera cinese.

@@ -436,5 +436,6 @@ window.I18N_EN = {
   "Caratteri": "Characters",
   "Che cosa significa questa frase?": "What does this sentence mean?",
   "Come si dice in cinese questa frase?": "How do you say this sentence in Chinese?",
-  "Carattere mancante: completa la parola \"{m}\"": "Missing character: complete the word \"{m}\""
+  "Carattere mancante: completa la parola \"{m}\"": "Missing character: complete the word \"{m}\"",
+  "💡 Nascondi Pinyin": "💡 Hide pinyin"
 };
