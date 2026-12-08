@@ -142,12 +142,30 @@
     #appHeader h1 { font-size: 2rem; margin-bottom: 0.35rem; }
     #appHeader p { font-size: 0.95rem; }
     body.in-view main > section > div[id^="sec-"] { padding: 1rem !important; } /* più spazio per i contenuti */
+    /* Barra in alto e titolo compatti nelle schermate interne: più spazio per carta e pulsanti */
+    .floating-nav { padding: 0.5rem 0.75rem !important; }
+    body.in-view #authStatus { display: none !important; }
+    body.in-view main { gap: 0.75rem !important; }
+    #viewTitleBar { padding-top: 0.25rem !important; }
+    #viewTitleBar h2 { font-size: 1.3rem; }
   }
 
   /* Flashcard una alla volta */
   .fc-single { width: min(100%, 22rem); height: 24rem; margin: 0 auto; touch-action: pan-y; }
   .fc-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-bottom: 0.85rem; }
-  @media (max-width: 640px) { .fc-single { height: 21rem; } }
+  .fc-mark { display: flex; gap: 0.75rem; width: min(100%, 22rem); margin: 0.9rem auto 0; }
+  .fc-mark button { flex: 1; min-height: 3.25rem; border-radius: 1rem; font-weight: 700; font-size: 1rem; }
+  .fc-mark-no { background: #fff; color: #D70015; border: 1px solid #E5E7EB; }
+  .fc-mark-yes { background: #34C759; color: #fff; }
+  html.dark .fc-mark-no { background: #2C2C2E; color: #FF6961; border-color: rgba(255,255,255,0.12); }
+  @media (max-width: 640px) {
+    .fc-single { height: 18rem; }
+    /* Memory: carta più bassa, così "Sbagliato / Esatto" restano sullo schermo */
+    #fcQuizPlayPanel { padding: 1rem !important; }
+    #fcQuizPlayPanel > div:first-child { margin-bottom: 0.75rem !important; }
+    #fcQuizPlayPanel .flashcard-container { height: 18rem !important; margin-bottom: 1rem !important; }
+    #fcQuizFlipHint { margin-bottom: 0.75rem !important; }
+  }
   .fc-nav button { width: 3.25rem; height: 3.25rem; border-radius: 9999px; font-size: 1.25rem; font-weight: 700;
     background: rgba(255,255,255,0.85); border: 1px solid #E5E7EB; color: #1D1D1F; }
   html.dark .fc-nav button { background: #2C2C2E; border-color: rgba(255,255,255,0.12); color: #F5F5F7; }
@@ -385,29 +403,8 @@
       <span id="icon-stats" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
     </div>
     <div id="sec-stats" class="p-6 hidden">
-      <!-- BACKUP BUTTONS -->
-      <div class="flex flex-wrap gap-3 mb-8 bg-white/50 p-4 rounded-2xl border border-white/60 justify-center">
-        <button onclick="window.exportBackup()" class="bg-apple-blue text-white px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-apple-bluedark transition">📥 Esporta Backup</button>
-        <button onclick="document.getElementById('importBackupFile').click()" class="bg-white text-apple-text border border-gray-200 px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-gray-50 transition">📤 Importa Backup</button>
-        <input type="file" id="importBackupFile" accept=".json" style="display:none" onchange="window.importBackup(event)">
-      </div>
-
-      <!-- SINCRONIZZAZIONE TRA DISPOSITIVI (GitHub Gist segreto) -->
-      <div class="bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
-        <h3 class="font-bold text-apple-text text-lg tracking-tight">☁️ Sincronizza tra telefono e computer</h3>
-        <p class="text-sm text-apple-textsec mt-1 leading-relaxed">I progressi di questo profilo (entrambi i corsi, obiettivi e serie di giorni) vengono uniti e salvati in un <em>Gist segreto</em> del tuo account GitHub. Sull’altro dispositivo inserisci lo stesso token, entra con lo stesso nome e premi “Sincronizza ora”.
-          Crea un token su <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="underline hover:text-apple-text">github.com › Fine-grained token</a> dando <strong>solo</strong> il permesso “Gists: Read and write”. Il token resta salvato solo su questo dispositivo.</p>
-        <div class="flex flex-col sm:flex-row gap-2 mt-4">
-          <input type="password" id="syncTokenInput" aria-label="Token GitHub per la sincronizzazione" autocomplete="off" class="glass-input flex-1 p-3 rounded-xl text-sm" placeholder="github_pat_…">
-          <button onclick="window.saveSyncToken()" class="bg-apple-text hover:bg-black text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">Salva token</button>
-          <button onclick="window.syncNow()" id="syncNowBtn" class="bg-apple-blue hover:bg-apple-bluedark text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🔄 Sincronizza ora</button>
-        </div>
-        <label class="flex items-center gap-2 mt-3 text-sm text-apple-text font-medium cursor-pointer">
-          <input type="checkbox" id="syncAuto" onchange="window.setSyncAuto(this.checked)" class="w-4 h-4 accent-apple-blue">
-          Sincronizza in automatico (all’accesso e dopo ogni sessione di studio)
-        </label>
-        <p id="syncStatus" class="text-xs text-apple-textsec mt-2 leading-relaxed" aria-live="polite"></p>
-      </div>
+      <!-- NUMERI PRINCIPALI (in cima) -->
+      <div id="statsOverview" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"></div>
 
       <!-- PROGRESSI PER LEZIONE (corso Tongji) -->
       <div id="tongjiProgressPanel" class="hidden bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
@@ -417,7 +414,6 @@
         <div id="lessonProgressTable" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
 
-      <div id="statsOverview" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"></div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div class="bg-white/40 p-6 rounded-3xl border border-white/60">
           <h3 class="font-bold text-apple-text mb-2 text-lg tracking-tight" data-i18n="progressByLesson">Apprendimento per Lezione</h3>
@@ -446,6 +442,40 @@
           <div id="grammarHistoryList" class="space-y-3 max-h-[25rem] overflow-y-auto pr-2"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- BACKUP E SINCRONIZZAZIONE (riquadro separato, per non coprire le statistiche) -->
+  <section class="glass-panel rounded-3xl overflow-hidden">
+    <div onclick="window.toggleSection('sec-backup', 'icon-backup')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">☁️</span> Backup e sincronizzazione</h2>
+      <span id="icon-backup" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
+    </div>
+    <div id="sec-backup" class="p-6 hidden">
+      <!-- BACKUP BUTTONS -->
+      <div class="flex flex-wrap gap-3 mb-8 bg-white/50 p-4 rounded-2xl border border-white/60 justify-center">
+        <button onclick="window.exportBackup()" class="bg-apple-blue text-white px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-apple-bluedark transition">📥 Esporta Backup</button>
+        <button onclick="document.getElementById('importBackupFile').click()" class="bg-white text-apple-text border border-gray-200 px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-gray-50 transition">📤 Importa Backup</button>
+        <input type="file" id="importBackupFile" accept=".json" style="display:none" onchange="window.importBackup(event)">
+      </div>
+
+      <!-- SINCRONIZZAZIONE TRA DISPOSITIVI (GitHub Gist segreto) -->
+      <div class="bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
+        <h3 class="font-bold text-apple-text text-lg tracking-tight">☁️ Sincronizza tra telefono e computer</h3>
+        <p class="text-sm text-apple-textsec mt-1 leading-relaxed">I progressi di questo profilo (entrambi i corsi, obiettivi e serie di giorni) vengono uniti e salvati in un <em>Gist segreto</em> del tuo account GitHub. Sull’altro dispositivo inserisci lo stesso token, entra con lo stesso nome e premi “Sincronizza ora”.
+          Crea un token su <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="underline hover:text-apple-text">github.com › Fine-grained token</a> dando <strong>solo</strong> il permesso “Gists: Read and write”. Il token resta salvato solo su questo dispositivo.</p>
+        <div class="flex flex-col sm:flex-row gap-2 mt-4">
+          <input type="password" id="syncTokenInput" aria-label="Token GitHub per la sincronizzazione" autocomplete="off" class="glass-input flex-1 p-3 rounded-xl text-sm" placeholder="github_pat_…">
+          <button onclick="window.saveSyncToken()" class="bg-apple-text hover:bg-black text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">Salva token</button>
+          <button onclick="window.syncNow()" id="syncNowBtn" class="bg-apple-blue hover:bg-apple-bluedark text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🔄 Sincronizza ora</button>
+        </div>
+        <label class="flex items-center gap-2 mt-3 text-sm text-apple-text font-medium cursor-pointer">
+          <input type="checkbox" id="syncAuto" onchange="window.setSyncAuto(this.checked)" class="w-4 h-4 accent-apple-blue">
+          Sincronizza in automatico (all’accesso e dopo ogni sessione di studio)
+        </label>
+        <p id="syncStatus" class="text-xs text-apple-textsec mt-2 leading-relaxed" aria-live="polite"></p>
+      </div>
+
     </div>
   </section>
 
@@ -593,7 +623,7 @@
         <p class="text-center text-apple-textsec mb-6">Salva i dettagli del nuovo vocabolo nel tuo dispositivo.</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
           <div class="flex gap-2 items-center col-span-1 md:col-span-2">
-            <input type="text" id="manZh" placeholder="Cinese (es. 猫)" class="glass-input p-4 rounded-2xl flex-1">
+            <input type="text" id="manZh" placeholder="Cinese (es. 猫)" style="min-width:0" class="glass-input p-4 rounded-2xl flex-1">
             <button onclick="window.autoFillManualWord()" id="manAiBtn" class="bg-apple-blue text-white font-bold px-4 py-4 rounded-2xl shadow-md transition hover:bg-apple-bluedark whitespace-nowrap">✨ Auto-compila</button>
           </div>
           <input type="text" id="manPy" placeholder="Pinyin (es. māo)" class="glass-input p-4 rounded-2xl">
@@ -733,8 +763,8 @@
       <div class="p-5 border-b border-white/40 flex flex-col md:flex-row gap-4 items-center justify-between">
         <input type="text" id="tableSearchInput" aria-label="Cerca nella tabella dei vocaboli" oninput="window.renderTable()" class="glass-input w-full md:w-1/3 p-3 rounded-xl text-sm placeholder-gray-400" placeholder="Cerca...">
         <div class="w-full md:w-auto flex gap-3">
-          <select id="tableLessonFilter" onchange="window.renderTable()" class="glass-input flex-1 p-3 rounded-xl text-apple-text text-sm appearance-none"></select>
-          <select id="tableSortMode" onchange="window.renderTable()" class="glass-input flex-1 p-3 rounded-xl text-apple-text text-sm appearance-none">
+          <select id="tableLessonFilter" onchange="window.renderTable()" style="min-width:0" class="glass-input flex-1 p-3 rounded-xl text-apple-text text-sm appearance-none"></select>
+          <select id="tableSortMode" onchange="window.renderTable()" style="min-width:0" class="glass-input flex-1 p-3 rounded-xl text-apple-text text-sm appearance-none">
             <option value="lesson">Per Lezione</option><option value="cat">Per Categoria</option><option value="alpha">Alfabetico</option>
           </select>
         </div>
@@ -2985,7 +3015,12 @@ function drawFlashcard(focusCard = false) {
       <span class="fc-count text-apple-text" aria-live="polite">${index + 1} / ${n}</span>
       <button onclick="window.fcStep(1)" aria-label="${t('Carta successiva')}">▶</button>
     </div>` + card +
-    `<p class="fc-help">${t('Tocca la carta per girarla · scorri a destra o sinistra per cambiarla')}</p>`;
+    `<div class="fc-mark">
+      <button onclick="window.markBrowseCard(false)" class="fc-mark-no">${t('✗ Non la sapevo')}</button>
+      <button onclick="window.markBrowseCard(true)" class="fc-mark-yes">${t('✓ La sapevo')}</button>
+    </div>
+    <p class="fc-help" aria-live="polite">${fcLastMark || t('Tocca la carta per girarla · scorri a destra o sinistra per cambiarla')}</p>`;
+  fcLastMark = '';
 
   // Scorrimento col dito: a sinistra = carta successiva, a destra = precedente
   const box = $id('fcSingle');
@@ -3001,6 +3036,26 @@ function drawFlashcard(focusCard = false) {
   });
   if (focusCard) box.querySelector('.flashcard').focus({ preventScroll: true });
 }
+
+// "La sapevo / Non la sapevo" in Sfoglia: registra la risposta come il Memory (ripasso dilazionato,
+// obiettivo del giorno, progressi per lezione, pallino della parola) e passa alla carta successiva.
+let fcLastMark = '';
+window.markBrowseCard = function (ok) {
+  const item = window.currentFlashcardsView[window.fcIndex];
+  if (!item || !window.currentUser) return;
+  const key = wkey(item);
+  delete window.manualWordStatusOverrides[key]; // vale l'ultima risposta data
+  srsRecord(key, ok);
+  recordActivity(1);
+  if (course().hasLessons && typeof item.lesson === 'number') recordProgress(item.lesson, 'Flashcard', ok);
+  scheduleSave();
+  window.calculateWordStats();
+  if (window.dirtySections) ['sec-stats', 'sec-table'].forEach(s => window.dirtySections.add(s)); // si aggiornano all'apertura
+  window.renderGoalBar();
+  fcLastMark = t(ok ? 'Segnata come saputa: {zh}' : 'Da ripassare: {zh}', { zh: escHtml(item.zh) });
+  window.fcIndex = (window.fcIndex + 1) % window.currentFlashcardsView.length;
+  drawFlashcard(true);
+};
 
 window.fcStep = function (delta) {
   const n = window.currentFlashcardsView.length; if (!n) return;
@@ -3048,6 +3103,7 @@ window.startFlashcardQuiz = function (mistakesOnly = false, forcedPool = null, l
   if (pool.length === 0) { window.showToast('Nessuna carta per questa selezione.', 'info'); return; }
   window.fcQuizState = { active: true, cards: pool, currentIndex: 0, mistakes: [], correct: 0, quizzedWords: pool.map(wkey), label };
   window.setFcTab('memory'); // a quiz attivo mostra solo la carta del Memory
+  window.scrollTo(0, 0);      // la carta parte in cima allo schermo
   window.renderFlashcardQuizCard();
 };
 
@@ -3059,6 +3115,7 @@ window.setFcTab = function (tab) {
   $id('fcQuizSetupPanel').classList.toggle('hidden', tab !== 'memory' || quizOn);
   $id('fcQuizPlayPanel').classList.toggle('hidden', !quizOn);
   $id('flashcardsStandardControls').classList.toggle('hidden', tab !== 'browse' || quizOn);
+  document.querySelector('#sec-flash .fc-tabs').classList.toggle('hidden', quizOn); // durante il quiz si esce con "Termina"
   [['browse', 'fcTabBrowse'], ['memory', 'fcTabMemory']].forEach(([id, el]) => {
     const on = id === tab;
     $id(el).classList.toggle('fc-tab-on', on);
@@ -3104,6 +3161,9 @@ window.flipQuizCard = function () {
   fc.classList.toggle('flipped');
   $id('fcQuizActions').style.display = 'flex';
   hide($id('fcQuizFlipHint'));
+  // Se "Sbagliato / Esatto" sono sotto il bordo dello schermo, porta la pagina su di loro
+  const r = $id('fcQuizActions').getBoundingClientRect();
+  if (r.bottom > window.innerHeight) $id('fcQuizActions').scrollIntoView({ block: 'end' });
 };
 
 window.recordFlashcardAnswer = function (isCorrect) {
@@ -3468,6 +3528,10 @@ window.showMegaQuizFeedback = function (isCorrect) {
 
   show($id('mqNextBtn'));
   $id('mqNextBtn').focus({ preventScroll: true }); // chi usa la tastiera passa subito alla domanda successiva
+  // Sul telefono spiegazione e "Continua" finiscono sotto lo schermo: porta la pagina fin lì
+  if ($id('mqNextBtn').getBoundingClientRect().bottom > window.innerHeight) {
+    $id('mqNextBtn').scrollIntoView({ block: 'end' });
+  }
 };
 
 window.checkMegaQuizAnswer = function (selectedIndex) {
@@ -3493,6 +3557,8 @@ window.nextMegaQuizQuestion = function () {
   window.megaQuizState.reorderSelected = [];
   window.megaQuizState.currentIndex++;
   window.renderMegaQuizQuestion();
+  // la domanda nuova parte dall'alto (dopo "Continua" la pagina era scesa)
+  if (window.scrollY > 0) window.scrollTo(0, 0);
 };
 
 window.endMegaQuiz = function (finished) {
@@ -4525,6 +4591,7 @@ window.scheduleAutoSync = function () {
 // Le sezioni restano nel DOM come prima: si mostra solo quella scelta. Chi apriva una sezione con
 // toggleSection (es. ✍️ → Laboratorio Tratti) ora apre la sua schermata. Il tasto indietro del telefono torna alla home.
 const HOME_VIEWS = [
+  { sec: 'sec-stats',     icon: 'icon-stats',     emoji: '📊', title: 'Statistiche',           desc: 'Progressi, parole imparate e storico dei quiz' },
   { sec: 'sec-lessons',   icon: 'icon-lessons',   emoji: '📖', title: 'Lezioni del corso',     desc: 'Vocaboli, grammatica e testi di ogni lezione', tongji: true },
   { sec: 'sec-mega-quiz', icon: 'icon-mega-quiz', emoji: '📝', title: 'Mega-Quiz Interattivo', desc: 'Grammatica, frasi, letture' },
   { sec: 'sec-flash',     icon: 'icon-flash',     emoji: '🗂️', title: 'Flashcards',            desc: 'Memory e carte da sfogliare' },
@@ -4532,7 +4599,7 @@ const HOME_VIEWS = [
   { sec: 'sec-writer',    icon: 'icon-writer',    emoji: '✍️', title: 'Laboratorio Tratti',    desc: 'Ordine dei tratti e dettato' },
   { sec: 'sec-ai',        icon: 'icon-ai',        emoji: '✨', title: 'AI Tutor Interattivo',  desc: 'Frasi di esempio ed estrazione vocaboli' },
   { sec: 'sec-import',    icon: 'icon-import',    emoji: '📥', title: 'Aggiungi Manuale',      desc: 'Inserisci un nuovo vocabolo' },
-  { sec: 'sec-stats',     icon: 'icon-stats',     emoji: '📊', title: 'Statistiche e Backup',  desc: 'Progressi, storico, backup e sincronizzazione' }
+  { sec: 'sec-backup',    icon: 'icon-backup',    emoji: '☁️', title: 'Backup e sincronizzazione', desc: 'Esporta, importa e sincronizza i progressi' }
 ];
 const rawToggleSection = window.toggleSection;
 let currentView = null;
