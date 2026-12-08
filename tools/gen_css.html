@@ -24,13 +24,17 @@
 </head>
 <body>
 <h1>Genero app.css…</h1>
-<p id="out">Leggo index.html e preparo gli stili usati dall'app.</p>
+<p id="out">Leggo index.html e i file js/ e preparo gli stili usati dall'app.</p>
 <div id="probe" style="display:none"></div>
 <script>
 (async () => {
   const out = document.getElementById('out');
   try {
-    const src = await (await fetch('../index.html', { cache: 'no-store' })).text();
+    const html = await (await fetch('../index.html', { cache: 'no-store' })).text();
+    // Le classi stanno sia nell'HTML sia nei file js/ (template delle schermate): li legge tutti
+    const files = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
+    const parts = await Promise.all(files.map(async f => (await fetch('../' + f, { cache: 'no-store' })).text()));
+    const src = [html, ...parts].join('\n');
     // Ogni "parola" del file è una possibile classe (anche quelle scritte dentro il JavaScript):
     // Tailwind genera il CSS solo per quelle valide e ignora le altre.
     const tokens = new Set(src.split(/[\s"'`<>{}]+/).filter(t => t && t.length < 120 && /^[!-~]+$/.test(t)));

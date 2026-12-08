@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Rigenera app.css, il CSS di Tailwind già compilato che usa l'app.
 
-Va eseguito quando in index.html si usano classi Tailwind nuove:
+Va eseguito quando in index.html o nei file js/ si usano classi Tailwind nuove:
     python tools/build_css.py
 poi apri nel browser l'indirizzo che viene stampato. La pagina tools/gen_css.html
-legge index.html, fa generare a Tailwind il CSS delle classi usate e lo rimanda qui,
+legge index.html e i file js/, fa generare a Tailwind il CSS delle classi usate e lo rimanda qui,
 che lo salva (compattato) in app.css e si chiude da solo.
 """
 import http.server

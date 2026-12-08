@@ -1,0 +1,256 @@
+# -*- coding: utf-8 -*-
+"""Test automatico "da telefono" dell'app (controlli che prima si facevano a mano).
+
+Uso:   python tools/smoke_test.py            (schermo telefono 375x812, browser invisibile)
+       python tools/smoke_test.py --show     (apre il browser per guardare il test)
+
+Avvia un piccolo server locale, apre l'app con Microsoft Edge (o Chrome) a misura di telefono e,
+per ogni corso (Politecnico, Tongji) e lingua (italiano, inglese), controlla che:
+  - non ci siano errori JavaScript;
+  - la home mostri i riquadri e ogni schermata si apra, abbia contenuti e nulla esca dai bordi;
+  - le statistiche si vedano appena aperta la loro schermata;
+  - Flashcard Sfoglia: "La sapevo / Non la sapevo" visibili e funzionanti;
+  - Flashcard Memory: dopo aver girato la carta "Sbagliato / Esatto" siano sullo schermo;
+  - Mega-Quiz: dopo ogni risposta "Continua" sia sullo schermo e la domanda successiva in vista;
+  - offline: ogni file caricato da index.html sia in APP_SHELL (sw.js), finisca in cache e l'app si apra senza rete.
+Esce con errore (codice 1) se qualcosa non va, stampando cosa e dove.
+
+Serve:  pip install playwright   (usa il browser già installato: non scarica nulla)
+"""
+import functools
+import http.server
+import os
+import socketserver
+import sys
+import threading
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+W, H = 375, 812
+SW_NOISE = ("ServiceWorker", "fetching the script")  # registrazione del SW: non è un errore dell'app
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")  # niente file vecchi dalla cache del browser
+        super().end_headers()
+
+
+def start_server():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, srv.server_address[1]
+
+
+def launch(pw, show):
+    for channel in ("msedge", "chrome"):
+        try:
+            return pw.chromium.launch(channel=channel, headless=not show)
+        except Exception:
+            continue
+    return pw.chromium.launch(headless=not show)  # browser di Playwright, se installato
+
+
+# ── Controlli eseguiti nella pagina ──────────────────────────────────────────
+JS_OVERFLOW = """sec => {
+  const el = document.getElementById(sec), W = window.innerWidth;
+  return [...el.querySelectorAll('*')].filter(e => {
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.right > W + 1 && !e.closest('.overflow-x-auto');
+  }).slice(0, 3).map(e => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''} (fino a ${Math.round(e.getBoundingClientRect().right)}px)`);
+}"""
+
+JS_LOGIN = """async ([course, lang]) => {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  document.getElementById('usernameInput').value = 'SmokeTest';
+  window.loginUser();
+  window.selectCourse(course);
+  await wait(300);
+  if (window.currentLang !== lang) window.toggleLanguage();
+  if (window.dismissVoiceWarning) window.dismissVoiceWarning();
+  window.goHome();
+  await wait(300);
+}"""
+
+
+class Report:
+    def __init__(self):
+        self.fails, self.passes = [], 0
+
+    def check(self, ok, where, msg):
+        if ok:
+            self.passes += 1
+        else:
+            self.fails.append(f"[{where}] {msg}")
+
+
+def visible(page, selector):
+    """True se l'elemento è interamente dentro lo schermo (in verticale) e non nascosto."""
+    return page.evaluate("""sel => {
+      const e = document.querySelector(sel); if (!e) return false;
+      const r = e.getBoundingClientRect();
+      return r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 1;
+    }""", selector)
+
+
+def run_case(page, base, course, lang, rep):
+    where = f"{course}/{lang}"
+    page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, [course, lang])
+
+    # Home
+    tiles = page.evaluate("() => [...document.querySelectorAll('#homeTiles .home-tile')].map(t => t.querySelector('.tile-title').innerText)")
+    rep.check(len(tiles) >= 8, where, f"home: attesi almeno 8 riquadri, trovati {len(tiles)}")
+    rep.check(page.evaluate("() => document.documentElement.scrollWidth") <= W, where, "home: la pagina è più larga dello schermo")
+
+    # Ogni schermata
+    views = page.evaluate("() => HOME_VIEWS.filter(viewAvailable).map(v => v.sec)")
+    for sec in views:
+        page.evaluate("sec => window.showView(sec)", sec)
+        page.wait_for_timeout(250)
+        text_len = page.evaluate("sec => document.getElementById(sec).innerText.trim().length", sec)
+        rep.check(text_len > 50, where, f"{sec}: la schermata sembra vuota")
+        wide = page.evaluate(JS_OVERFLOW, sec)
+        rep.check(not wide, where, f"{sec}: elementi oltre il bordo destro: {', '.join(wide)}")
+        page.evaluate("() => window.goHome()")
+        page.wait_for_timeout(150)
+
+    # Statistiche: i numeri principali si vedono subito
+    page.evaluate("() => window.showView('sec-stats')")
+    page.wait_for_timeout(250)
+    rep.check(visible(page, "#statsOverview > *"), where, "statistiche: i numeri principali non sono sullo schermo all'apertura")
+
+    # Flashcard › Sfoglia
+    page.evaluate("() => { window.showView('sec-flash'); window.setFcTab('browse'); window.scrollTo(0, 0); }")
+    page.wait_for_timeout(250)
+    rep.check(visible(page, ".fc-mark-yes"), where, "flashcard Sfoglia: \"La sapevo\" non è sullo schermo")
+    before = page.inner_text(".fc-count")
+    page.click(".fc-mark-yes")
+    page.wait_for_timeout(150)
+    rep.check(page.inner_text(".fc-count") != before, where, "flashcard Sfoglia: dopo \"La sapevo\" non si passa alla carta successiva")
+
+    # Flashcard › Memory
+    page.click("#fcTabMemory")
+    page.evaluate("() => window.startFlashcardQuiz(false)")
+    page.wait_for_timeout(250)
+    page.click("#fcQuizFlashcard")
+    page.wait_for_timeout(700)
+    rep.check(visible(page, "#fcQuizActions"), where, "Memory: dopo aver girato la carta \"Sbagliato / Esatto\" non sono sullo schermo")
+    p1 = page.inner_text("#fcQuizProgress")
+    page.click("#fcQuizActions button:last-child")
+    page.wait_for_timeout(200)
+    rep.check(page.inner_text("#fcQuizProgress") != p1, where, "Memory: dopo \"Esatto\" non si passa alla carta successiva")
+    page.evaluate("() => window.endFlashcardQuiz(false)")
+
+    # Mega-Quiz: 6 domande di qualsiasi tipo
+    page.evaluate("() => { window.goHome(); }")
+    page.wait_for_timeout(200)
+    page.evaluate("() => { window.showView('sec-mega-quiz'); window.startMegaQuiz(); }")
+    page.wait_for_timeout(300)
+    for i in range(6):
+        if page.evaluate("() => !window.megaQuizState || !window.megaQuizState.active"):
+            break
+        kind = page.evaluate("""() => {
+          const q = window.megaQuizState.questions[window.megaQuizState.currentIndex];
+          if (q.c.includes('Riordina')) {
+            const n = window.megaQuizState.reorderPool.length;
+            for (let k = 0; k < n; k++) window.selectReorderWord(0);
+            const b = [...document.querySelectorAll('#mqOptionsContainer button')].find(b => b.getAttribute('onclick') && b.getAttribute('onclick').includes('checkReorderAnswer'));
+            if (b) b.click(); else window.checkReorderAnswer();
+          } else {
+            const b = document.querySelector('#mqOptionsContainer button'); if (b) b.click();
+          }
+          return q.c;
+        }""")
+        page.wait_for_timeout(250)
+        rep.check(visible(page, "#mqNextBtn"), where, f"Mega-Quiz ({kind}): dopo la risposta \"Continua\" non è sullo schermo")
+        page.click("#mqNextBtn")
+        page.wait_for_timeout(250)
+        if page.evaluate("() => window.megaQuizState.active"):
+            rep.check(visible(page, "#mqQuestionText"), where, "Mega-Quiz: la domanda successiva non parte in vista")
+    page.evaluate("() => { if (window.megaQuizState && window.megaQuizState.active) window.endMegaQuiz(false); window.goHome(); }")
+
+
+def check_offline(browser, base, rep):
+    """Il service worker deve mettere in cache tutti i file dell'app (anche quelli caricati da index.html)
+    e l'app deve aprirsi senza rete."""
+    import re
+    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    block = sw[sw.index("const APP_SHELL"):sw.index("];", sw.index("const APP_SHELL"))]
+    shell = set(re.findall(r"'\./([^']*)'", block))
+    local = [f for f in re.findall(r'<(?:script|link)[^>]+(?:src|href)="([^":]+)"', html) if not f.startswith("//")]
+    missing = [f for f in local if f not in shell]
+    rep.check(not missing, "offline", "file caricati da index.html ma assenti da APP_SHELL in sw.js: " + ", ".join(missing))
+
+    ctx = browser.new_context(viewport={"width": W, "height": H})
+    page = ctx.new_page()
+    page.goto(f"{base}/index.html")
+    page.evaluate("() => navigator.serviceWorker.ready")
+    page.wait_for_timeout(1500)
+    cached = page.evaluate("""async () => {
+      const keys = await caches.keys(); if (!keys.length) return [];
+      const c = await caches.open(keys[0]); return (await c.keys()).map(r => new URL(r.url).pathname.slice(1));
+    }""")
+    not_cached = [f for f in shell if f and f not in cached]
+    rep.check(not not_cached, "offline", "il service worker non ha messo in cache: " + ", ".join(sorted(not_cached)))
+    ctx.set_offline(True)
+    page.reload()
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    tiles = page.evaluate("() => document.querySelectorAll('#homeTiles .home-tile').length")
+    rep.check(tiles >= 8, "offline", "senza rete l'app non si apre correttamente")
+    ctx.close()
+
+
+def main():
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("Manca Playwright: esegui  python -m pip install playwright")
+        return 2
+    show = "--show" in sys.argv
+    srv, port = start_server()
+    base = f"http://127.0.0.1:{port}"
+    rep = Report()
+    errors = []
+    with sync_playwright() as pw:
+        browser = launch(pw, show)
+        for course in ("polimi", "tongji"):
+            for lang in ("it", "en"):
+                ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=True,
+                                          device_scale_factor=2, service_workers="block")
+                ctx.set_default_timeout(5000)  # un pulsante mancante fa fallire subito, senza attese lunghe
+                page = ctx.new_page()
+                where = f"{course}/{lang}"
+                page.on("pageerror", lambda e, w=where: errors.append(f"[{w}] errore JavaScript: {e}"))
+                page.on("console", lambda m, w=where: errors.append(f"[{w}] console: {m.text}")
+                        if m.type == "error" and not any(s in m.text for s in SW_NOISE) else None)
+                try:
+                    run_case(page, base, course, lang, rep)
+                except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
+                    rep.fails.append(f"[{where}] il test si è interrotto: {str(e).splitlines()[0]}")
+                ctx.close()
+        try:
+            check_offline(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[offline] il test si è interrotto: {str(e).splitlines()[0]}")
+        browser.close()
+    srv.shutdown()
+
+    rep.fails.extend(errors)
+    print(f"Test da telefono ({W}x{H}): {rep.passes} controlli superati, {len(rep.fails)} problemi.")
+    for f in rep.fails:
+        print("  ✗ " + f)
+    return 1 if rep.fails else 0
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

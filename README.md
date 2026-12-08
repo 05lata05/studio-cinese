@@ -3,13 +3,20 @@
 App per lo studio del cinese mandarino di Luigi Latagliata, installabile come vera app su smartphone (PWA).
 
 ## Struttura
-- `index.html` — l'app (identica a `studio_cinese_v4_1.html`, con i tag PWA aggiunti)
+- `index.html` — la struttura della pagina (schermate, pulsanti, moduli); la copia `../studio_cinese_v4_1.html` è uguale ma senza i tag PWA
+- `js/` — il codice dell'app, diviso per area. Sono script normali caricati da `index.html` **in quest'ordine** e condividono le stesse variabili, quindi una funzione di un file è visibile negli altri. Il codice eseguito subito al caricamento può però usare solo ciò che sta nei file precedenti:
+  - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture)
+  - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
+  - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js`
+  - `navigation.js` home a riquadri e schermate · `init.js` avvio
+- `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
 - `tongji_en.js` — traduzione inglese dei contenuti Tongji, **generato** da `build.py` a partire da `tongji_src/en_*.tsv`
 - `i18n_en.js` — testi dell'interfaccia in inglese (italiano → inglese), usati quando la lingua è English
 - `tongji_src/` — sorgenti dei contenuti Tongji: `lessons_a.py` (lezioni 1-7), `lessons_b.py` (8-13), `lessons_c.py` (14-19), `lessons_d.py` (20-25), `extra_quiz.py` (esercizi aggiuntivi per lezione), `common.py` (personaggi, categorie, classificatori) e `build.py` (controlla e genera `tongji_data.js`)
 - `app.css` — stili Tailwind già compilati, **generato**: si rigenera con `python tools/build_css.py` (poi apri l'indirizzo che stampa) quando in `index.html` si usano classi nuove
-- `tools/` — `build_css.py` e `gen_css.html`, che generano `app.css`; `check_i18n.py`, che controlla che ogni testo dell'interfaccia abbia la traduzione inglese
+- `tools/` — `release.py`, che prepara ogni rilascio (vedi sotto); `smoke_test.py`, il test automatico "da telefono"; `build_css.py` e `gen_css.html`, che generano `app.css`; `check_i18n.py`, che controlla che ogni testo dell'interfaccia abbia la traduzione inglese
 - `manifest.json` — nome, icone, colori dell'app installata
 - `sw.js` — service worker (funzionamento offline + aggiornamenti in background)
 - `icons/` — icone dell'app in varie dimensioni
@@ -45,6 +52,20 @@ Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduz
 4. Da quel momento l'icona è sulla home del telefono e si apre a schermo intero, come un'app vera.
 
 ## Aggiornare l'app in futuro
-Ogni volta che modifichi `index.html` (o gli altri file):
-1. Incrementa `CACHE_NAME` in `sw.js` (es. `studio-cinese-v1` → `studio-cinese-v2`) — altrimenti i telefoni che l'hanno già installata continueranno a vedere la versione in cache.
-2. Fai commit e push su GitHub — la pagina si aggiorna da sola in pochi minuti.
+Dopo ogni modifica basta un comando, dentro la cartella `pwa`:
+
+    python tools/release.py -m "Cosa ho cambiato"
+
+Lo script si ferma al primo problema e, se va tutto bene, fa il commit. In ordine:
+1. **Contenuti Tongji**: esegue `tongji_src/build.py`, che controlla e rigenera i dati.
+2. **Traduzioni**: `tools/check_i18n.py`.
+3. **Test da telefono**: `tools/smoke_test.py` apre l'app con Edge a 375×812 nei due corsi e nelle due lingue. Controlla errori JavaScript, schermate vuote, elementi che escono dai bordi, statistiche visibili all'apertura, i pulsanti "La sapevo / Non la sapevo", "Sbagliato / Esatto" del Memory e "Continua" del Mega-Quiz; verifica anche che l'app funzioni offline. Con `--show` si vede il browser mentre lavora.
+4. **Cache del service worker**: `CACHE_NAME` in `sw.js` è calcolato dal contenuto dei file e cambia da solo quando cambiano, così i telefoni ricevono la nuova versione. Non modificarlo a mano. Se aggiungi un file all'app (es. un nuovo `js/…`), aggiungilo sia a `index.html` sia ad `APP_SHELL` in `sw.js`: se te ne dimentichi il test lo segnala.
+5. **Copia locale**: aggiorna `../studio_cinese_v4_1.html` (senza i tag PWA) e i file di dati nella cartella sopra.
+6. **Segreti**: blocca il rilascio se nelle modifiche c'è qualcosa che sembra un token o una chiave.
+7. **Commit** (solo con `-m`), come Luigi Latagliata.
+
+Poi pubblica con `git push origin main`: la pagina si aggiorna in pochi minuti.
+Per provare senza fare il commit: `python tools/release.py` (con `--no-test` salta il test, più veloce).
+
+Serve una volta sola: `python -m pip install playwright` (il test usa il browser Edge già installato, non scarica altro).

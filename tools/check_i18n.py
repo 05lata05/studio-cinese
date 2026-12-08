@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Controlla che ogni testo passato a t('…') in index.html abbia la traduzione in i18n_en.js.
+"""Controlla che ogni testo passato a t('…') nel codice dell'app (js/) abbia la traduzione in i18n_en.js.
 
 Uso:  python tools/check_i18n.py
 Stampa i testi senza traduzione (e quelli con segnaposto {n}, {name}… diversi); esce con errore se ce ne sono.
@@ -15,7 +15,12 @@ src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 js = open(os.path.join(ROOT, "i18n_en.js"), encoding="utf-8").read()
 d = json.loads(js.split("window.I18N_EN = ", 1)[1].strip().rstrip(";"))
 
-logic = src[src.index("// ─── Helpers"):]
+# Il codice è nei file js/ caricati da index.html (stato iniziale e dati del Politecnico non usano t(…))
+SKIP = {"js/state.js", "js/data-politecnico.js"}
+scripts = [f for f in re.findall(r'<script src="(js/[^"]+)"></script>', src) if f not in SKIP]
+if not scripts:
+    sys.exit("Non trovo i file js/ in index.html")
+logic = "\n".join(open(os.path.join(ROOT, f), encoding="utf-8").read() for f in scripts)
 keys = []
 pos = 0
 while True:  # argomenti letterali di t(...), anche dentro i ternari

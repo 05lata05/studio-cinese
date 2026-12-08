@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-v9'; // aumentare (v2, v3, ...) ad ogni aggiornamento dei file
+const CACHE_NAME = 'studio-cinese-29387dd2b7'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -12,10 +12,27 @@ const APP_SHELL = [
   './tongji_en.js',
   './i18n_en.js',
   './app.css',
+  './js/state.js',
+  './js/data-politecnico.js',
+  './js/core.js',
+  './js/quiz-pool.js',
+  './js/vocabulary.js',
+  './js/flashcards.js',
+  './js/megaquiz.js',
+  './js/ai.js',
+  './js/writing.js',
+  './js/stats.js',
+  './js/lessons.js',
+  './js/dictation.js',
+  './js/sync.js',
+  './js/navigation.js',
+  './js/init.js',
+  './css/app-custom.css',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png'
 ];
 
 self.addEventListener('install', (event) => {

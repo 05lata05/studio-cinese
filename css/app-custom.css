@@ -1,0 +1,209 @@
+/* Stili propri dell'app (quelli di Tailwind sono in app.css, generato). */
+  body { 
+    color: #1D1D1F; 
+    background-color: #f5f5f7;
+    background-image: 
+        radial-gradient(at 0% 0%, hsla(253,16%,7%,0.05) 0px, transparent 50%),
+        radial-gradient(at 50% 0%, hsla(225,39%,30%,0.05) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(339,49%,30%,0.05) 0px, transparent 50%),
+        radial-gradient(at 80% 50%, hsla(28,100%,74%,0.15) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, hsla(189,100%,56%,0.15) 0px, transparent 50%),
+        radial-gradient(at 80% 100%, hsla(340,100%,76%,0.15) 0px, transparent 50%),
+        radial-gradient(at 0% 0%, hsla(343,100%,76%,0.15) 0px, transparent 50%);
+    background-attachment: fixed;
+    background-size: cover;
+  }
+  
+  .glass-panel { 
+    background: rgba(255, 255, 255, 0.65); 
+    backdrop-filter: saturate(180%) blur(20px); 
+    -webkit-backdrop-filter: saturate(180%) blur(20px); 
+    border: 1px solid rgba(255, 255, 255, 0.6); 
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04); 
+  }
+  .glass-input {
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    transition: all 0.3s ease;
+  }
+  .glass-input:focus {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #007AFF;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+  }
+
+  .loader { border: 3px solid rgba(0,122,255,0.2); border-top: 3px solid #007AFF; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; }
+  .loader-light { border-color: rgba(255,255,255,0.3); border-top-color: #fff; }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  
+  .flashcard-container { perspective: 1000px; }
+  .flashcard { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; cursor: pointer; }
+  .flashcard.flipped { transform: rotateY(180deg); }
+  .flashcard.animate-flip { transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+
+  .flashcard-front, .flashcard-back { 
+    position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
+    border-radius: 1.5rem; 
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; 
+    overflow-x: hidden; overflow-y: auto; word-wrap: break-word; white-space: normal; 
+  }
+  .flashcard-front::-webkit-scrollbar, .flashcard-back::-webkit-scrollbar { width: 4px; }
+  .flashcard-front::-webkit-scrollbar-thumb, .flashcard-back::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+  
+  .flashcard-front { 
+    background: rgba(255, 255, 255, 0.85); 
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    color: #1D1D1F; 
+  }
+  .flashcard-back { 
+    background: #007AFF; 
+    color: white; 
+    transform: rotateY(180deg); 
+    box-shadow: 0 10px 30px rgba(0,122,255,0.2);
+  }
+  
+  .accordion-icon { transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+  .accordion-header { cursor: pointer; user-select: none; transition: background-color 0.3s ease; }
+  .accordion-header:active { background-color: rgba(0,0,0,0.02); }
+  
+  .mq-option { 
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1); 
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+  }
+  .mq-option:hover:not(:disabled) { transform: scale(1.01); background: rgba(255, 255, 255, 0.95); border-color: #007AFF; }
+  .mq-option:active:not(:disabled) { transform: scale(0.98); }
+  .mq-option.correct { background-color: #34C759 !important; border-color: #34C759 !important; color: white !important; box-shadow: 0 4px 15px rgba(52, 199, 89, 0.3) !important;}
+  .mq-option.wrong { background-color: #FF3B30 !important; border-color: #FF3B30 !important; color: white !important; box-shadow: 0 4px 15px rgba(255, 59, 48, 0.3) !important;}
+
+  .floating-nav {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+
+  /* ── Navigazione a schermate: home a riquadri + una sezione alla volta ── */
+  main > section .accordion-header { display: none !important; }       /* sostituite dai riquadri della home */
+  body:not(.in-view) main > section { display: none !important; }      /* in home si vedono solo i riquadri */
+  body.in-view main > section:not(.view-active) { display: none !important; }
+  body.in-view main > section.view-active { display: block !important; }
+  body.in-view #appHeader, body.in-view #homeTiles, body.in-view #goalBar,
+  body.in-view #courseBar, body.in-view #voiceWarning { display: none !important; }
+  body:not(.in-view) #navBack, body:not(.in-view) #viewTitleBar { display: none !important; }
+  .home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; }
+  @media (min-width: 768px) { .home-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
+  .home-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; text-align: left;
+    min-height: 8.5rem; padding: 1.1rem; border-radius: 1.5rem; cursor: pointer; transition: transform 0.15s ease; }
+  .home-tile:active { transform: scale(0.97); }
+  .home-tile .tile-icon { font-size: 2rem; line-height: 1; }
+  .home-tile .tile-title { font-weight: 700; font-size: 1.05rem; line-height: 1.25; color: #1D1D1F; }
+  .home-tile .tile-desc { font-size: 0.8rem; line-height: 1.35; color: #6E6E73; }
+  html.dark .home-tile .tile-title { color: #F5F5F7; }
+  html.dark .home-tile .tile-desc { color: #A1A1A6; }
+  #viewTitleBar h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+  @media (max-width: 640px) {  /* sul telefono l'intestazione è compatta, così i riquadri si vedono subito */
+    #appHeader { padding-top: 1.25rem; padding-bottom: 1rem; }
+    #appHeader h1 { font-size: 2rem; margin-bottom: 0.35rem; }
+    #appHeader p { font-size: 0.95rem; }
+    body.in-view main > section > div[id^="sec-"] { padding: 1rem !important; } /* più spazio per i contenuti */
+    /* Barra in alto e titolo compatti nelle schermate interne: più spazio per carta e pulsanti */
+    .floating-nav { padding: 0.5rem 0.75rem !important; }
+    body.in-view #authStatus { display: none !important; }
+    body.in-view main { gap: 0.75rem !important; }
+    #viewTitleBar { padding-top: 0.25rem !important; }
+    #viewTitleBar h2 { font-size: 1.3rem; }
+  }
+
+  /* Flashcard una alla volta */
+  .fc-single { width: min(100%, 22rem); height: 24rem; margin: 0 auto; touch-action: pan-y; }
+  .fc-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-bottom: 0.85rem; }
+  .fc-mark { display: flex; gap: 0.75rem; width: min(100%, 22rem); margin: 0.9rem auto 0; }
+  .fc-mark button { flex: 1; min-height: 3.25rem; border-radius: 1rem; font-weight: 700; font-size: 1rem; }
+  .fc-mark-no { background: #fff; color: #D70015; border: 1px solid #E5E7EB; }
+  .fc-mark-yes { background: #34C759; color: #fff; }
+  html.dark .fc-mark-no { background: #2C2C2E; color: #FF6961; border-color: rgba(255,255,255,0.12); }
+  @media (max-width: 640px) {
+    .fc-single { height: 18rem; }
+    /* Memory: carta più bassa, così "Sbagliato / Esatto" restano sullo schermo */
+    #fcQuizPlayPanel { padding: 1rem !important; }
+    #fcQuizPlayPanel > div:first-child { margin-bottom: 0.75rem !important; }
+    #fcQuizPlayPanel .flashcard-container { height: 18rem !important; margin-bottom: 1rem !important; }
+    #fcQuizFlipHint { margin-bottom: 0.75rem !important; }
+  }
+  .fc-nav button { width: 3.25rem; height: 3.25rem; border-radius: 9999px; font-size: 1.25rem; font-weight: 700;
+    background: rgba(255,255,255,0.85); border: 1px solid #E5E7EB; color: #1D1D1F; }
+  html.dark .fc-nav button { background: #2C2C2E; border-color: rgba(255,255,255,0.12); color: #F5F5F7; }
+  .fc-count { min-width: 5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fc-tabs { display: flex; gap: 0.5rem; padding: 0.35rem; margin-bottom: 1.25rem; border-radius: 1rem; background: rgba(255,255,255,0.45); }
+  html.dark .fc-tabs { background: rgba(44,44,46,0.6); }
+  .fc-tabs button { flex: 1; min-height: 2.75rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.95rem; color: #6E6E73; }
+  .fc-tabs button.fc-tab-on { background: #fff; color: #1D1D1F; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  html.dark .fc-tabs button { color: #A1A1A6; }
+  html.dark .fc-tabs button.fc-tab-on { background: #3A3A3C; color: #F5F5F7; }
+  #viewTitle:focus { outline: none; }
+  .fc-options summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #6E6E73; padding: 0.5rem 0.25rem; list-style: none; }
+  .fc-options summary::-webkit-details-marker { display: none; }
+  .fc-options summary::after { content: ' ▾'; }
+  .fc-options[open] summary::after { content: ' ▴'; }
+  html.dark .fc-options summary { color: #A1A1A6; }
+  .fc-help { text-align: center; font-size: 0.8rem; color: #6E6E73; margin-top: 0.6rem; }
+  html.dark .fc-help { color: #A1A1A6; }
+  @media (prefers-reduced-motion: reduce) { .flashcard.animate-flip, .home-tile { transition: none; } }
+
+  /* Focus visibile per chi usa la tastiera */
+  .accordion-header:focus-visible, .flashcard:focus-visible, button:focus-visible, [role="button"]:focus-visible { outline: 3px solid #007AFF; outline-offset: 3px; }
+  .dict-box.active { border-color: #007AFF; box-shadow: 0 0 0 4px rgba(0,122,255,0.2); }
+
+  /* ── Tema scuro: ridefinisce i colori delle classi chiare usate nell'app ── */
+  html.dark { color-scheme: dark; }
+  html.dark body {
+    color: #F5F5F7; background-color: #0B0B0D;
+    background-image:
+      radial-gradient(at 80% 50%, hsla(28,100%,40%,0.10) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(189,100%,35%,0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 100%, hsla(340,100%,40%,0.10) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, hsla(343,100%,40%,0.10) 0px, transparent 50%);
+  }
+  html.dark .glass-panel { background: rgba(28,28,30,0.72); border-color: rgba(255,255,255,0.08); box-shadow: 0 8px 32px rgba(0,0,0,0.45); }
+  html.dark .glass-input { background: rgba(44,44,46,0.75); border-color: rgba(255,255,255,0.12); color: #F5F5F7; }
+  html.dark .glass-input:focus { background: rgba(58,58,60,0.95); border-color: #0A84FF; }
+  html.dark .floating-nav { background: rgba(20,20,22,0.78); border-bottom-color: rgba(255,255,255,0.08); }
+  html.dark .flashcard-front { background: rgba(44,44,46,0.92); border-color: rgba(255,255,255,0.1); color: #F5F5F7; }
+  html.dark .mq-option { background: rgba(44,44,46,0.85); border-color: rgba(255,255,255,0.1); color: #F5F5F7; }
+  html.dark .mq-option:hover:not(:disabled) { background: rgba(58,58,60,0.95); }
+  html.dark [class~="text-apple-text"], html.dark [class~="text-black"], html.dark [class~="hover:text-apple-text"]:hover { color: #F5F5F7; }
+  html.dark [class~="text-apple-textsec"], html.dark [class~="text-gray-400"] { color: #A1A1A6; }
+  html.dark [class~="text-apple-blue"] { color: #409CFF; }
+  html.dark [class~="bg-white"] { background-color: #2C2C2E; }
+  html.dark [class~="bg-white/90"] { background-color: rgba(36,36,38,0.92); }
+  html.dark [class~="bg-white/80"] { background-color: rgba(44,44,46,0.8); }
+  html.dark [class~="bg-white/70"] { background-color: rgba(44,44,46,0.7); }
+  html.dark [class~="bg-white/60"] { background-color: rgba(44,44,46,0.6); }
+  html.dark [class~="bg-white/50"] { background-color: rgba(44,44,46,0.5); }
+  html.dark [class~="bg-white/40"] { background-color: rgba(44,44,46,0.4); }
+  html.dark [class~="bg-white/30"] { background-color: rgba(44,44,46,0.3); }
+  html.dark [class~="hover:bg-white"]:hover, html.dark [class~="hover:bg-white/60"]:hover, html.dark [class~="hover:bg-white/50"]:hover,
+  html.dark [class~="hover:bg-gray-50"]:hover { background-color: #3A3A3C; }
+  html.dark [class~="bg-gray-100"] { background-color: #2C2C2E; }
+  html.dark [class~="bg-gray-200"], html.dark [class~="hover:bg-gray-200"]:hover { background-color: #3A3A3C; }
+  html.dark [class~="bg-gray-200/50"] { background-color: rgba(58,58,60,0.6); }
+  html.dark [class~="bg-gray-300"] { background-color: #48484A; }
+  html.dark [class~="bg-apple-text"] { background-color: #3A3A3C; }
+  html.dark [class~="hover:bg-black"]:hover { background-color: #48484A; }
+  html.dark [class~="bg-red-50"], html.dark [class~="bg-red-100"], html.dark [class~="hover:bg-red-100"]:hover { background-color: rgba(255,69,58,0.15); }
+  html.dark [class~="bg-blue-50/80"] { background-color: rgba(10,132,255,0.16); }
+  html.dark [class~="bg-amber-50/80"] { background-color: rgba(255,159,10,0.14); }
+  html.dark [class~="bg-green-50/80"] { background-color: rgba(48,209,88,0.14); }
+  html.dark [class~="border-gray-200"], html.dark [class~="border-gray-300"], html.dark [class~="border-gray-200/50"],
+  html.dark [class~="border-white"], html.dark [class~="border-white/80"], html.dark [class~="border-white/70"], html.dark [class~="border-white/60"],
+  html.dark [class~="border-white/50"], html.dark [class~="border-white/40"] { border-color: rgba(255,255,255,0.1); }
+  html.dark [class~="border-red-200"] { border-color: rgba(255,69,58,0.35); }
+  html.dark [class~="divide-gray-200/50"] > * + * { border-color: rgba(255,255,255,0.08); }
+  html.dark .keep-light, html.dark [class~="keep-light"] { background-color: #FFFFFF; color: #1D1D1F; } /* riquadri di scrittura dei caratteri */
