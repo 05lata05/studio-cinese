@@ -45,11 +45,34 @@ Per modificare i contenuti Tongji: cambia i file in `tongji_src/`, poi esegui `p
 
 Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduzione` in `tongji_src/en_*.tsv` (il codice sono i primi 8 caratteri dello SHA-1 del testo italiano). Se aggiungi o cambi un testo, la build si ferma e scrive in `tongji_src/en_todo.tsv` le righe da tradurre: completa la traduzione, spostala in uno dei file `en_*.tsv` e rilancia la build (controlla anche che i caratteri cinesi nella traduzione siano gli stessi dell'originale). I testi dell'interfaccia stanno in `i18n_en.js`: ogni testo passato a `t('…')` in `index.html` deve avere lì la sua traduzione, con gli stessi segnaposto (`{n}`, `{name}`…); `python tools/check_i18n.py` segnala quelli mancanti.
 
-## Come installarla sul telefono
-1. Apri il link pubblico (GitHub Pages) da Chrome (Android) o Safari (iPhone).
+## Come installarla
+L'app è su **https://05lata05.github.io/studio-cinese/**. Si può usare direttamente dal browser oppure installarla come app: in quel caso ha la sua icona, si apre in una finestra propria e funziona anche senza connessione, dopo la prima apertura.
+
+### Sul telefono
+1. Apri il link da **Chrome** (Android) o **Safari** (iPhone).
 2. **Android/Chrome**: tocca il banner "Installa app" oppure Menu (⋮) → "Installa app" / "Aggiungi a schermata Home".
 3. **iPhone/Safari**: tocca il pulsante Condividi (□↑) → "Aggiungi a Home".
-4. Da quel momento l'icona è sulla home del telefono e si apre a schermo intero, come un'app vera.
+4. L'icona compare sulla home del telefono e l'app si apre a schermo intero, come un'app vera.
+
+### Sul computer (Windows, macOS, Linux)
+- **Google Chrome**: apri il link e clicca l'icona di installazione (un monitor con una freccia ⤓) a destra nella barra degli indirizzi, oppure Menu (⋮) → "Trasmetti, salva e condividi" → "Installa pagina come app…" (nelle versioni meno recenti: Menu → "Installa…" seguito dal nome dell'app). Conferma con "Installa".
+- **Microsoft Edge**: apri il link e clicca l'icona "App disponibile" nella barra degli indirizzi, oppure Menu (…) → "App" → "Installa questo sito come app". Conferma con "Installa".
+- **Safari su Mac** (macOS Sonoma 14 o successivo): apri il link, poi menu **File → "Aggiungi al Dock"**.
+- **Firefox**: non permette di installare le app web. Usala come normale sito, eventualmente con un segnalibro.
+
+Dopo l'installazione l'app si trova nel menu Start (Windows), nella cartella Applicazioni o nel Dock (Mac) o tra le applicazioni (Linux). Per toglierla: in Chrome o Edge apri l'app, menu (⋮ o …) in alto nella sua finestra → "Disinstalla"; sul Mac trascina l'icona fuori dal Dock e cancellala dalla cartella Applicazioni.
+
+**Primo accesso:** scegli la lingua (italiano o inglese), scrivi un nome per il profilo e scegli il corso. I progressi restano salvati su quel dispositivo e browser. Per averli anche su un altro dispositivo usa "☁️ Backup e sincronizzazione" nella home.
+
+### Installation (English)
+The app runs at **https://05lata05.github.io/studio-cinese/** and is fully available in English: pick "🇬🇧 English" on the login screen, or use the IT/EN button at the top.
+- **Phone**: open the link in Chrome (Android) → menu (⋮) → "Install app"; or in Safari (iPhone) → Share (□↑) → "Add to Home Screen".
+- **Google Chrome (Windows / macOS / Linux)**: click the install icon (a monitor with a down arrow) on the right of the address bar, or menu (⋮) → "Cast, save and share" → "Install page as app…" (older versions: menu → "Install…" followed by the app name), then "Install".
+- **Microsoft Edge**: click "App available" in the address bar, or menu (…) → "Apps" → "Install this site as an app", then "Install".
+- **Safari on Mac** (macOS Sonoma 14 or later): File → "Add to Dock".
+- **Firefox** cannot install web apps: use it as a normal website.
+
+Once installed, the app has its own icon (Start menu, Applications folder / Dock), opens in its own window and also works offline after the first launch. To remove it, open the app and choose "Uninstall" from its window menu (Chrome/Edge), or remove it from the Dock and the Applications folder (Mac). Progress is stored on each device; use "☁️ Backup and sync" on the home screen to move it between devices.
 
 ## Aggiornare l'app in futuro
 Dopo ogni modifica basta un comando, dentro la cartella `pwa`:
