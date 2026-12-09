@@ -226,6 +226,7 @@ def main():
                 ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=True,
                                           device_scale_factor=2, service_workers="block")
                 ctx.set_default_timeout(5000)  # un pulsante mancante fa fallire subito, senza attese lunghe
+                ctx.set_default_navigation_timeout(30000)  # il caricamento aspetta anche le librerie da internet
                 page = ctx.new_page()
                 where = f"{course}/{lang}"
                 page.on("pageerror", lambda e, w=where: errors.append(f"[{w}] errore JavaScript: {e}"))

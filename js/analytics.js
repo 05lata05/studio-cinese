@@ -22,11 +22,15 @@ const analyticsEnabled = () => {
 function trackUsage(path, title = '', event = true) {
   if (!analyticsEnabled()) return;
   try {
-    const q = new URLSearchParams({
-      p: (event ? '' : '/') + path, t: title, e: String(event),
+    // Stessi parametri dello script ufficiale count.js (documentati e "garantiti stabili" su goatcounter.com/help/pixel)
+    const data = {
+      p: (event ? '' : '/') + path, t: title, e: event ? 'true' : '',
       s: `${screen.width},${screen.height},${window.devicePixelRatio || 1}`,
-      r: event ? '' : document.referrer, rnd: Math.random().toString(36).slice(2, 8)
-    });
+      r: event ? '' : document.referrer,
+      b: navigator.webdriver ? 153 : '',  // browser automatico: GoatCounter lo conta come robot
+      rnd: Math.random().toString(36).slice(2, 7)
+    };
+    const q = new URLSearchParams(Object.entries(data).filter(([, v]) => v !== ''));
     const url = `https://${GOATCOUNTER_CODE}.goatcounter.com/count?${q}`;
     if (!(navigator.sendBeacon && navigator.sendBeacon(url))) new Image().src = url;
   } catch (e) { /* le statistiche non devono mai disturbare l'app */ }
