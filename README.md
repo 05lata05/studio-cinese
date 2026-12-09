@@ -54,6 +54,14 @@ Per modificare i contenuti Tongji: cambia i file in `tongji_src/`, poi esegui `p
 
 Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduzione` in `tongji_src/en_*.tsv` (il codice sono i primi 8 caratteri dello SHA-1 del testo italiano). Se aggiungi o cambi un testo, la build si ferma e scrive in `tongji_src/en_todo.tsv` le righe da tradurre: completa la traduzione, spostala in uno dei file `en_*.tsv` e rilancia la build (controlla anche che i caratteri cinesi nella traduzione siano gli stessi dell'originale). I testi dell'interfaccia stanno in `i18n_en.js`: ogni testo passato a `t('…')` in `index.html` deve avere lì la sua traduzione, con gli stessi segnaposto (`{n}`, `{name}`…); `python tools/check_i18n.py` segnala quelli mancanti.
 
+## Statistiche d'uso (solo per l'amministratore)
+L'app conta in forma **anonima** come viene usata, con [GoatCounter](https://www.goatcounter.com), un servizio gratuito senza cookie. Il codice è in `js/analytics.js`.
+- **Cosa si vede**: aperture dell'app (dal browser o come app installata), visitatori unici al giorno, paesi, browser e sistemi, telefono o computer, schermate più usate, quiz completati o interrotti, corso e lingua scelti, ripasso di oggi, dettato, AI.
+- **Cosa non viene mai inviato**: il nome del profilo, le risposte, i vocaboli e i progressi.
+- **Dove si vede**: nel pannello del proprio account GoatCounter, visibile solo a chi ha l'account.
+- Si conta solo dal sito pubblicato: test, server locale e copia locale non inviano nulla. Con `GOATCOUNTER_CODE` vuoto in `js/analytics.js` le statistiche sono spente.
+- Ogni utente può disattivarle da "☁️ Backup e sincronizzazione" › "Statistiche anonime d'uso". Conviene farlo anche sui propri dispositivi, così il proprio studio non si mescola ai numeri degli altri.
+
 ## Come installarla
 L'app è su **https://05lata05.github.io/studio-cinese/**. Si può usare direttamente dal browser oppure installarla come app: in quel caso ha la sua icona, si apre in una finestra propria e funziona anche senza connessione, dopo la prima apertura.
 

@@ -267,6 +267,16 @@
         <p id="syncStatus" class="text-xs text-apple-textsec mt-2 leading-relaxed" aria-live="polite"></p>
       </div>
 
+      <!-- STATISTICHE ANONIME D'USO (GoatCounter) -->
+      <div class="bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
+        <h3 class="font-bold text-apple-text text-lg tracking-tight">📈 Statistiche anonime d’uso</h3>
+        <p class="text-sm text-apple-textsec mt-1 leading-relaxed">Per migliorare l’app vengono contate in forma anonima le aperture, le schermate usate e i quiz completati, con il servizio GoatCounter (senza cookie). Non vengono mai inviati il nome del profilo, le risposte o i progressi.</p>
+        <label class="flex items-center gap-2 mt-3 text-sm text-apple-text font-medium cursor-pointer">
+          <input type="checkbox" id="analyticsToggle" onchange="window.setAnalyticsOff(!this.checked)" class="w-4 h-4 accent-apple-blue" checked>
+          Invia statistiche anonime d’uso da questo dispositivo
+        </label>
+      </div>
+
     </div>
   </section>
 
@@ -671,6 +681,7 @@
 <script src="js/dictation.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/navigation.js"></script>
+<script src="js/analytics.js"></script>
 <script src="js/init.js"></script>
 <script>
 // ─── PWA: registrazione service worker (abilita installazione + offline) ──────

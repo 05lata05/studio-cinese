@@ -6,6 +6,7 @@ window.initApp = function () {
   $id('loginModal').style.display = 'flex';
   window.refreshGroqKeyStatus();
   window.refreshSyncStatus();
+  window.refreshAnalyticsToggle();
   initA11y();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search); // si parte sempre dalla home
   applyLanguageChrome();

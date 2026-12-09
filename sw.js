@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-c0281861ae'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-8473c938b1'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -26,6 +26,7 @@ const APP_SHELL = [
   './js/dictation.js',
   './js/sync.js',
   './js/navigation.js',
+  './js/analytics.js',
   './js/init.js',
   './css/app-custom.css',
   './manifest.json',
@@ -53,6 +54,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).hostname.endsWith('goatcounter.com')) return; // statistiche: mai in cache
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
