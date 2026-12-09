@@ -2,6 +2,15 @@
 
 App per lo studio del cinese mandarino di Luigi Latagliata, installabile come vera app su smartphone (PWA).
 
+## 👉 [Apri l'app: 05lata05.github.io/studio-cinese](https://05lata05.github.io/studio-cinese/)
+
+Si usa direttamente nel browser, su telefono e computer, in italiano o in inglese. Per installarla come app vedi [Come installarla](#come-installarla).
+
+**English:** Mandarin Chinese study app (flashcards, quizzes, stroke order, dictation), fully available in English.
+**[Open the app](https://05lata05.github.io/studio-cinese/)** in your browser, or see [Installation (English)](#installation-english) to install it on your phone or computer.
+
+---
+
 ## Struttura
 - `index.html` — la struttura della pagina (schermate, pulsanti, moduli); la copia `../studio_cinese_v4_1.html` è uguale ma senza i tag PWA
 - `js/` — il codice dell'app, diviso per area. Sono script normali caricati da `index.html` **in quest'ordine** e condividono le stesse variabili, quindi una funzione di un file è visibile negli altri. Il codice eseguito subito al caricamento può però usare solo ciò che sta nei file precedenti:
