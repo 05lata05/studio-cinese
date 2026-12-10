@@ -366,16 +366,44 @@
       <span id="icon-ai" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
     </div>
     <div id="sec-ai" class="p-0 hidden">
-       <!-- Chiave API personale: salvata solo su questo dispositivo (localStorage), mai nel codice/nel repo -->
+       <!-- Servizio AI e chiave personale: salvati solo su questo dispositivo (localStorage), mai nel codice/nel repo -->
        <div class="px-6 sm:px-8 pt-6">
-        <div class="bg-white/40 border border-white/60 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-end">
-          <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🔑 La tua Groq API Key (gratuita)</label>
-            <input type="password" id="groqKeyInput" class="glass-input w-full p-3 rounded-xl text-sm" placeholder="gsk_...">
+        <div class="bg-white/40 border border-white/60 rounded-2xl p-4 flex flex-col gap-3">
+          <div>
+            <label for="aiProviderSelect" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🤖 Servizio AI</label>
+            <select id="aiProviderSelect" onchange="window.setAiProvider(this.value)" class="glass-input w-full p-3 rounded-xl text-sm text-apple-text appearance-none">
+              <option value="groq">Groq (gratuito, da qualsiasi rete)</option>
+              <option value="custom">Tongji o altro servizio compatibile OpenAI</option>
+            </select>
           </div>
-          <button onclick="window.saveGroqKey()" class="bg-apple-text hover:bg-black text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition whitespace-nowrap">Salva</button>
+          <div id="aiCustomFields" class="hidden flex flex-col gap-3">
+            <div>
+              <label for="aiBaseUrlInput" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🌐 Indirizzo del servizio</label>
+              <input type="url" id="aiBaseUrlInput" autocomplete="off" spellcheck="false" class="glass-input w-full p-3 rounded-xl text-sm" placeholder="https://…/v1">
+            </div>
+            <div>
+              <label for="aiModelInput" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🧠 Modello</label>
+              <div class="flex gap-2">
+                <input type="text" id="aiModelInput" list="aiModelList" autocomplete="off" spellcheck="false" style="min-width:0" class="glass-input flex-1 p-3 rounded-xl text-sm" placeholder="gpt-4o-mini">
+                <button type="button" onclick="window.loadAiModels()" id="aiModelsBtn" class="bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm whitespace-nowrap">📋 Elenco modelli</button>
+              </div>
+              <datalist id="aiModelList"></datalist>
+            </div>
+            <p class="text-xs text-apple-textsec leading-relaxed px-1">Per il servizio di Tongji inserisci l’indirizzo e la chiave che ti ha dato l’università, poi premi “Elenco modelli” e scegline uno. Funziona solo collegato al Wi-Fi del campus.</p>
+          </div>
+          <div>
+            <label for="groqKeyInput" id="aiKeyLabel" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🔑 La tua Groq API Key (gratuita)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="password" id="groqKeyInput" autocomplete="off" style="min-width:0" class="glass-input flex-1 p-3 rounded-xl text-sm" placeholder="gsk_...">
+              <button onclick="window.saveGroqKey()" id="aiSaveBtn" class="bg-apple-text hover:bg-black text-white font-semibold py-3 px-6 rounded-xl shadow-sm transition whitespace-nowrap">Salva</button>
+            </div>
+          </div>
         </div>
         <p id="groqKeyStatus" class="text-xs text-apple-textsec mt-2 px-1 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center gap-3 mt-2 px-1">
+          <button type="button" onclick="window.testAiConnection()" id="aiTestBtn" class="bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-2 px-4 rounded-xl shadow-sm transition text-sm">🔌 Prova collegamento</button>
+          <p id="aiTestResult" class="text-xs leading-relaxed flex-1 min-w-0" aria-live="polite"></p>
+        </div>
        </div>
        <div class="flex border-b border-white/40 bg-white/20 p-2 gap-2 mt-6">
         <button onclick="window.switchAiTab('builder')" id="tabBuilder" class="flex-1 py-2.5 rounded-xl font-semibold bg-white shadow-sm text-apple-text transition text-sm">Frasi d'Esempio</button>

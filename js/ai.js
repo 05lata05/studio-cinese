@@ -1,4 +1,4 @@
-// AI Tutor: chiave Groq personale, frasi di esempio, estrazione vocaboli.
+// AI Tutor: servizio AI e chiave personale (Groq o compatibile OpenAI, es. Tongji), frasi di esempio, estrazione vocaboli.
 // Script classico caricato da index.html in ordine: condivide le variabili con gli altri file di js/.
 
 // ─── AI Tab switcher ──────────────────────────────────────────────────────────
@@ -24,34 +24,77 @@ window.switchAiTab = function (tab) {
   }
 };
 
-// ─── Chiave API Groq (personale, salvata solo su questo dispositivo) ──────────
-// Non e' MAI scritta nel codice sorgente: ognuno usa la propria, gratuita su console.groq.com/keys
+// ─── Servizio AI e chiave personale (salvati solo su questo dispositivo) ──────
+// Le chiavi NON sono mai scritte nel codice: ognuno usa la propria.
+//  - Groq: gratuita su console.groq.com/keys, funziona da qualsiasi rete.
+//  - Servizio compatibile OpenAI (es. quello di Tongji per gli studenti): indirizzo, modello e chiave dati
+//    dal servizio; quello di Tongji risponde solo dalla rete del campus.
 const GROQ_KEY_STORAGE = 'studioCinese_groqApiKey';
-window.getGroqKey = function () { return localStorage.getItem(GROQ_KEY_STORAGE) || ''; };
+const AI_PROVIDER_STORAGE = 'studioCinese_aiProvider';   // 'groq' | 'custom'
+const AI_URL_STORAGE = 'studioCinese_aiBaseUrl';
+const AI_MODEL_STORAGE = 'studioCinese_aiModel';
+const AI_CUSTOM_KEY_STORAGE = 'studioCinese_aiCustomKey';
+const GROQ_PRESET = { url: 'https://api.groq.com/openai/v1', model: 'llama-3.1-8b-instant' };
 
-window.saveGroqKey = function () {
-  const input = $id('groqKeyInput');
-  const val = (input.value || '').trim();
-  if (!val) { window.showToast('Inserisci una chiave valida.', 'error'); return; }
-  localStorage.setItem(GROQ_KEY_STORAGE, val);
+const lsAi = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const setLsAi = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* storage non disponibile */ } };
+// "https://x/v1/" o ".../v1/chat/completions" → "https://x/v1"
+const normalizeAiUrl = u => String(u || '').trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '').replace(/\/models$/i, '');
+
+window.getAiProvider = () => lsAi(AI_PROVIDER_STORAGE) === 'custom' ? 'custom' : 'groq';
+window.getGroqKey = () => lsAi(GROQ_KEY_STORAGE);
+function getAiConfig() {
+  if (window.getAiProvider() === 'groq') return { provider: 'groq', ...GROQ_PRESET, key: window.getGroqKey() };
+  return { provider: 'custom', url: normalizeAiUrl(lsAi(AI_URL_STORAGE)), model: lsAi(AI_MODEL_STORAGE).trim(), key: lsAi(AI_CUSTOM_KEY_STORAGE) };
+}
+
+window.setAiProvider = function (provider) {
+  setLsAi(AI_PROVIDER_STORAGE, provider === 'custom' ? 'custom' : '');
+  $id('aiTestResult').innerHTML = '';
   window.refreshGroqKeyStatus();
-  window.showToast('Chiave salvata su questo dispositivo!', 'success');
+};
+
+// Salva la chiave (se scritta) e, per il servizio compatibile OpenAI, anche indirizzo e modello
+window.saveGroqKey = function () {
+  const provider = window.getAiProvider();
+  const key = ($id('groqKeyInput').value || '').trim();
+  if (provider === 'custom') {
+    const url = normalizeAiUrl($id('aiBaseUrlInput').value);
+    const model = ($id('aiModelInput').value || '').trim();
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) { window.showToast('Inserisci un indirizzo valido (es. https://…/v1).', 'error'); return; }
+    if (!key && !lsAi(AI_CUSTOM_KEY_STORAGE)) { window.showToast('Inserisci una chiave valida.', 'error'); return; }
+    setLsAi(AI_URL_STORAGE, url);
+    setLsAi(AI_MODEL_STORAGE, model);
+    if (key) setLsAi(AI_CUSTOM_KEY_STORAGE, key);
+  } else {
+    if (!key) { window.showToast('Inserisci una chiave valida.', 'error'); return; }
+    setLsAi(GROQ_KEY_STORAGE, key);
+  }
+  window.refreshGroqKeyStatus();
+  window.showToast('Impostazioni AI salvate su questo dispositivo!', 'success');
 };
 
 window.clearGroqKey = function () {
-  localStorage.removeItem(GROQ_KEY_STORAGE);
+  setLsAi(window.getAiProvider() === 'custom' ? AI_CUSTOM_KEY_STORAGE : GROQ_KEY_STORAGE, '');
   window.refreshGroqKeyStatus();
   window.showToast('Chiave rimossa da questo dispositivo.', 'info');
 };
 
 window.refreshGroqKeyStatus = function () {
-  const input = $id('groqKeyInput');
-  const status = $id('groqKeyStatus');
+  const input = $id('groqKeyInput'), status = $id('groqKeyStatus');
   if (!input || !status) return;
+  const cfg = getAiConfig(), custom = cfg.provider === 'custom';
+  $id('aiProviderSelect').value = cfg.provider;
+  $id('aiCustomFields').classList.toggle('hidden', !custom);
+  $id('aiKeyLabel').innerText = custom ? t('🔑 La tua chiave API') : t('🔑 La tua Groq API Key (gratuita)');
+  if (custom) { $id('aiBaseUrlInput').value = cfg.url; $id('aiModelInput').value = cfg.model; }
   input.value = '';
-  if (window.getGroqKey()) {
+  if (cfg.key) {
     input.placeholder = t('•••• chiave salvata (lascia vuoto per non cambiarla)');
     status.innerHTML = `✅ ${t('Chiave configurata su questo dispositivo.')} <button onclick="window.clearGroqKey()" class="underline hover:text-apple-text">${t('Rimuovi')}</button>`;
+  } else if (custom) {
+    input.placeholder = 'sk-...';
+    status.innerHTML = escHtml(t('Nessuna chiave configurata: le funzioni AI non funzioneranno finché non ne inserisci una.'));
   } else {
     input.placeholder = 'gsk_...';
     status.innerHTML = `${t('Nessuna chiave configurata: le funzioni AI non funzioneranno finché non ne inserisci una.')} ` +
@@ -59,34 +102,107 @@ window.refreshGroqKeyStatus = function () {
   }
 };
 
+// Chiamata al servizio con gli errori tradotti in codici chiari (vedi aiErrorMessage)
+async function aiRequest(path, options = {}) {
+  const cfg = getAiConfig();
+  if (!cfg.url) throw new Error('MISSING_AI_URL');
+  if (!cfg.key) throw new Error('MISSING_AI_KEY');
+  if (location.protocol === 'https:' && /^http:/i.test(cfg.url)) throw new Error('MIXED_CONTENT');
+  let response;
+  try {
+    response = await fetch(cfg.url + path, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}`, ...(options.headers || {}) }
+    });
+  } catch (e) {
+    throw new Error('NETWORK'); // nessuna risposta: rete del campus assente, servizio spento o richieste dal browser non permesse (CORS)
+  }
+  if (response.status === 401 || response.status === 403) throw new Error('AUTH');
+  if (response.status === 404) throw new Error('NOT_FOUND');
+  if (response.status === 429) throw new Error('RATE');
+  if (!response.ok) throw new Error('HTTP_' + response.status);
+  return { cfg, data: await response.json() };
+}
+
 // ─── AI API helper ────────────────────────────────────────────────────────────
 window.fetchAIPost = async function (promptText) {
-  const GROQ_KEY = window.getGroqKey();
-  if (!GROQ_KEY) throw new Error('MISSING_GROQ_KEY');
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const cfg = getAiConfig();
+  if (cfg.provider === 'custom' && !cfg.model) throw new Error('MISSING_AI_MODEL');
+  const { data } = await aiRequest('/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${GROQ_KEY}` },
     body: JSON.stringify({
-      model: 'llama-3.1-8b-instant',
+      model: cfg.model,
       messages: [
         { role: 'system', content: 'You are a helpful Chinese tutor. You must ALWAYS output ONLY valid, raw JSON without any markdown formatting or backticks. No preamble, no explanation. Only the JSON object or array.' },
         { role: 'user', content: promptText }
       ]
     })
   });
-  if (!response.ok) throw new Error('Errore di rete: ' + response.status);
-  const data = await response.json();
   const text = data?.choices?.[0]?.message?.content || '';
   const clean = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-  return JSON.parse(clean);
+  try { return JSON.parse(clean); } catch (e) { throw new Error('BAD_JSON'); }
 };
 
-// Messaggio d'errore condiviso dalle funzioni AI: distingue "chiave non configurata" dal resto
+// Messaggio d'errore condiviso dalle funzioni AI
+const AI_ERRORS = {
+  MISSING_AI_KEY: 'Configura la tua chiave API nella sezione ✨ AI Tutor Interattivo.',
+  MISSING_AI_URL: 'Inserisci l’indirizzo del servizio AI nella sezione ✨ AI Tutor Interattivo.',
+  MISSING_AI_MODEL: 'Scegli il modello del servizio AI nella sezione ✨ AI Tutor Interattivo.',
+  MIXED_CONTENT: 'L’indirizzo del servizio inizia con http://: il browser lo blocca perché l’app usa https://. Serve un indirizzo https://.',
+  NETWORK: 'Il servizio AI non risponde. Per il servizio di Tongji collegati al Wi-Fi del campus; se lo sei già, il servizio potrebbe non accettare richieste dal browser.',
+  AUTH: 'Chiave API non valida o scaduta.',
+  NOT_FOUND: 'Indirizzo o modello non trovato: controlla l’indirizzo (di solito finisce con /v1) e il nome del modello.',
+  RATE: 'Troppe richieste in poco tempo: aspetta un momento e riprova.',
+  BAD_JSON: 'Il modello ha risposto in un formato inatteso: riprova o scegli un altro modello.'
+};
 function aiErrorMessage(e) {
-  return t((e && e.message === 'MISSING_GROQ_KEY')
-    ? 'Configura la tua Groq API Key nella sezione ✨ AI Tutor Interattivo.'
-    : 'Errore AI: riprova.');
+  return t(AI_ERRORS[e && e.message] || 'Errore AI: riprova.');
 }
+
+// Scarica l'elenco dei modelli del servizio (endpoint standard /models) e lo propone nel campo "Modello"
+window.loadAiModels = async function () {
+  const btn = $id('aiModelsBtn'), out = $id('aiTestResult'), orig = btn.innerHTML;
+  // usa anche indirizzo e chiave appena scritti, senza obbligare a salvare prima
+  if ($id('aiBaseUrlInput').value.trim()) setLsAi(AI_URL_STORAGE, normalizeAiUrl($id('aiBaseUrlInput').value));
+  if ($id('groqKeyInput').value.trim()) setLsAi(AI_CUSTOM_KEY_STORAGE, $id('groqKeyInput').value.trim());
+  btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
+  try {
+    const { data } = await aiRequest('/models', { method: 'GET' });
+    const ids = (data?.data || []).map(m => m.id).filter(Boolean).sort();
+    $id('aiModelList').innerHTML = ids.map(id => `<option value="${escHtml(id)}"></option>`).join('');
+    if (ids.length && !$id('aiModelInput').value.trim()) $id('aiModelInput').value = ids[0];
+    out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#248A3D]';
+    out.innerText = ids.length ? t('{n} modelli disponibili: scegline uno nel campo “Modello” e premi Salva.', { n: ids.length })
+                               : t('Il servizio risponde ma non ha indicato modelli: scrivi il nome del modello a mano.');
+    window.refreshGroqKeyStatus();
+    $id('aiModelInput').value = $id('aiModelInput').value || (ids[0] || '');
+  } catch (e) {
+    out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#D70015]';
+    out.innerText = aiErrorMessage(e);
+  } finally {
+    btn.innerHTML = orig; btn.disabled = false;
+  }
+};
+
+// Prova completa: una richiesta vera al modello scelto
+window.testAiConnection = async function () {
+  const btn = $id('aiTestBtn'), out = $id('aiTestResult'), orig = btn.innerHTML;
+  btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
+  out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-apple-textsec';
+  out.innerText = '';
+  try {
+    const r = await window.fetchAIPost('Reply with this exact JSON object: {"ok": true}');
+    if (!r || r.ok !== true) throw new Error('BAD_JSON');
+    const cfg = getAiConfig();
+    out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#248A3D]';
+    out.innerText = '✅ ' + t('Collegamento riuscito ({model}).', { model: cfg.model });
+  } catch (e) {
+    out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#D70015]';
+    out.innerText = '❌ ' + aiErrorMessage(e);
+  } finally {
+    btn.innerHTML = orig; btn.disabled = false;
+  }
+};
 
 // ─── AI collegata al corso: solo il vocabolario già studiato ─────────────────
 // Tongji: lezioni 1 → lezione attuale; Politecnico: tutto il vocabolario del corso (più le parole aggiunte da te)
@@ -188,7 +304,7 @@ Return ONLY a JSON object like {"exercises":[{"zh":"我 ___ 学生。","pinyin":
     startMegaQuizWith(qs, 'Esercizi AI');
     $id('sec-mega-quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
-    window.showToast(e && e.message === 'MISSING_GROQ_KEY' ? aiErrorMessage(e) : 'L’AI non ha prodotto esercizi validi: riprova.', 'error');
+    window.showToast(e && AI_ERRORS[e.message] ? aiErrorMessage(e) : 'L’AI non ha prodotto esercizi validi: riprova.', 'error');
   } finally {
     btn.innerHTML = orig; btn.disabled = false;
   }
