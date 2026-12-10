@@ -17,7 +17,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
   - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture)
   - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
   - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
-  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche)
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI)
   - `navigation.js` home a riquadri e schermate · `init.js` avvio
 - `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
@@ -46,6 +46,7 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **Meno domande ripetute**: l'app ricorda in quale quiz è uscita ogni domanda e nei quiz successivi propone prima quelle mai viste o viste da più tempo (sincronizzato tra i dispositivi).
 - **Esercizi generati per ogni lezione Tongji**, oltre a quelli scritti a mano: significato delle frasi di dialoghi e grammatica (cinese ⇄ traduzione) e caratteri mancanti nelle parole.
 - **Dettato (听写)** nel Laboratorio Tratti: a mano (controllo dei tratti, serve la connessione la prima volta) o con la tastiera cinese.
+- **Assistente AI** (sezione AI Tutor › 💬 Assistente): una chat che vede l'account del corso attivo (statistiche, ultimi quiz, parole sapute / da ripassare / mai viste, parole dimenticate più spesso, argomenti deboli, errori da rifare, lezione attuale e grammatica studiata). Su richiesta prepara quiz a scelta multipla (si fanno nel Mega-Quiz) e ripassi con le flashcard, aggiunge vocaboli personali, segna parole come sapute o da ripassare, cambia obiettivo giornaliero e lezione attuale. Ogni modifica ai dati parte solo dopo "Conferma"; l'app controlla le proposte dell'AI e scarta quelle non valide; l'assistente non può cancellare nulla. Usa lo stesso servizio e la stessa chiave dell'AI Tutor (con Groq il modello `llama-3.3-70b-versatile`, e se non è disponibile quello normale). Ogni messaggio invia circa 2-3 mila token di dati di studio (mai la password); la chat resta solo sul dispositivo.
 - **AI Tutor collegato al corso**: frasi ed "esercizi su misura" con il solo vocabolario studiato.
 - **Servizio AI a scelta** (sezione AI Tutor):
   - **Groq**: chiave gratuita, funziona da qualsiasi rete;

@@ -12,7 +12,7 @@ const HOME_VIEWS = [
   { sec: 'sec-flash',     icon: 'icon-flash',     emoji: '🗂️', title: 'Flashcards',            desc: 'Memory e carte da sfogliare' },
   { sec: 'sec-table',     icon: 'icon-table',     emoji: '📚', title: 'Tabella Vocaboli',      desc: 'Cerca e ascolta le parole' },
   { sec: 'sec-writer',    icon: 'icon-writer',    emoji: '✍️', title: 'Laboratorio Tratti',    desc: 'Ordine dei tratti e dettato' },
-  { sec: 'sec-ai',        icon: 'icon-ai',        emoji: '✨', title: 'AI Tutor Interattivo',  desc: 'Frasi di esempio ed estrazione vocaboli' },
+  { sec: 'sec-ai',        icon: 'icon-ai',        emoji: '✨', title: 'AI Tutor Interattivo',  desc: 'Assistente che conosce i tuoi progressi, frasi, vocaboli' },
   { sec: 'sec-import',    icon: 'icon-import',    emoji: '📥', title: 'Aggiungi Manuale',      desc: 'Inserisci un nuovo vocabolo' },
   { sec: 'sec-backup',    icon: 'icon-backup',    emoji: '☁️', title: 'Account e backup',      desc: 'Account, esportazione e sincronizzazione' }
 ];

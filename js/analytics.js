@@ -61,6 +61,8 @@ countAfter('startDictation', () => 'dettato');
 countAfter('renderCharacters', () => 'tratti');
 countAfter('generateSentences', () => 'ai/frasi');
 countAfter('importVocabularyWithAI', () => 'ai/estrai-vocaboli');
+countAfter('assistSend', () => 'ai/assistente');
+countAfter('assistDo', (mi, ai, yes) => yes ? 'ai/assistente-azione' : null);
 countAfter('syncNow', silent => silent ? null : 'sincronizzazione');
 
 // Apertura dell'app: come "pagina", distinguendo l'app installata dal sito nel browser

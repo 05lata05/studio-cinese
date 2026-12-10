@@ -274,6 +274,50 @@ def check_offline(browser, base, rep):
     ctx.close()
 
 
+def check_assistant(browser, base, rep):
+    """Assistente AI con un servizio simulato: riceve i dati dell'account, mostra le azioni,
+    non cambia nulla senza conferma e scarta le azioni non valide."""
+    import json
+    sent = []
+    reply = json.dumps({"reply": "Ecco un quiz e una parola nuova.", "actions": [
+        {"type": "quiz", "title": "Prova", "questions": [{"question": "Cosa significa 你好?", "options": ["ciao", "grazie", "sì", "no"], "answer": 0}]},
+        {"type": "add_words", "words": [{"zh": "榴莲", "py": "liúlián", "it": "durian", "en": "durian", "cat": "Cibo"}]},
+        {"type": "cancella_tutto"}]})
+
+    def ai(route):
+        sent.append(json.loads(route.request.post_data or "{}"))
+        route.fulfill(status=200, content_type="application/json",
+                      body=json.dumps({"choices": [{"message": {"role": "assistant", "content": reply}}]}))
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    ctx.route("https://api.groq.com/**", ai)
+    ctx.set_default_timeout(10000)
+    page = ctx.new_page()
+    page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate("() => localStorage.setItem('studioCinese_groqApiKey', 'gsk_prova')")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    page.evaluate("() => window.showView('sec-ai')")
+    page.wait_for_timeout(300)
+    rep.check(visible(page, "#assistInput") or page.is_visible("#assistInput"), "assistente", "la casella della chat non si vede")
+    page.fill("#assistInput", "Come sto andando?")
+    page.click("#assistSendBtn")
+    page.wait_for_function("() => document.querySelectorAll('#assistChat .assist-act').length >= 2")
+    ctx_text = sent[-1]["messages"][0]["content"] if sent else ""
+    rep.check("Daily goal" in ctx_text and "Vocabulary:" in ctx_text, "assistente", "l'AI non riceve i dati dell'account")
+    acts = page.evaluate("() => document.querySelectorAll('#assistChat .assist-act').length")
+    rep.check(acts == 2, "assistente", f"attese 2 azioni valide (quella non valida scartata), trovate {acts}")
+    rep.check(page.evaluate("() => window.customVocabData.length") == 0, "assistente", "le parole sono state aggiunte senza conferma")
+    page.evaluate("() => [...document.querySelectorAll('.assist-act')][1].querySelector('.assist-ok').click()")
+    rep.check(page.evaluate("() => window.customVocabData.map(v => v.zh).join()") == "榴莲", "assistente", "dopo la conferma la parola non è stata aggiunta")
+    page.evaluate("() => [...document.querySelectorAll('.assist-act')][0].querySelector('.assist-ok').click()")
+    page.wait_for_timeout(300)
+    rep.check(page.is_visible("#megaQuizPlayPanel"), "assistente", "il quiz dell'assistente non parte")
+    over = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+    rep.check(over <= 0, "assistente", f"la chat esce dai bordi di {over}px")
+    ctx.close()
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -304,6 +348,10 @@ def main():
                 except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
                     rep.fails.append(f"[{where}] il test si è interrotto: {str(e).splitlines()[0]}")
                 ctx.close()
+        try:
+            check_assistant(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[assistente] il test si è interrotto: {str(e).splitlines()[0]}")
         try:
             check_offline(browser, base, rep)
         except Exception as e:

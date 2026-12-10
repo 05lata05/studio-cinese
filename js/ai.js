@@ -3,25 +3,16 @@
 
 // ─── AI Tab switcher ──────────────────────────────────────────────────────────
 window.switchAiTab = function (tab) {
-  const isBuilder = tab === 'builder';
-  const builderPanel   = $id('aiBuilderPanel');
-  const extractorPanel = $id('aiExtractorPanel');
-  const tabBuilder     = $id('tabBuilder');
-  const tabExtractor   = $id('tabExtractor');
-
-  if (isBuilder) {
-    show(builderPanel); hide(extractorPanel);
-    tabBuilder.classList.replace('text-apple-textsec', 'text-apple-text');
-    tabBuilder.classList.add('bg-white', 'shadow-sm');
-    tabExtractor.classList.replace('text-apple-text', 'text-apple-textsec');
-    tabExtractor.classList.remove('bg-white', 'shadow-sm');
-  } else {
-    show(extractorPanel); hide(builderPanel);
-    tabExtractor.classList.replace('text-apple-textsec', 'text-apple-text');
-    tabExtractor.classList.add('bg-white', 'shadow-sm');
-    tabBuilder.classList.replace('text-apple-text', 'text-apple-textsec');
-    tabBuilder.classList.remove('bg-white', 'shadow-sm');
-  }
+  const tabs = { assistant: ['tabAssistant', 'aiAssistantPanel'], builder: ['tabBuilder', 'aiBuilderPanel'], extractor: ['tabExtractor', 'aiExtractorPanel'] };
+  if (!tabs[tab]) tab = 'assistant';
+  Object.entries(tabs).forEach(([name, [btnId, panelId]]) => {
+    const on = name === tab, btn = $id(btnId);
+    if (on) show($id(panelId)); else hide($id(panelId));
+    btn.classList.toggle('bg-white', on); btn.classList.toggle('shadow-sm', on);
+    btn.classList.toggle('text-apple-text', on); btn.classList.toggle('text-apple-textsec', !on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if (tab === 'assistant' && window.renderAssist) window.renderAssist();
 };
 
 // ─── Servizio AI e chiave personale (salvati solo su questo dispositivo) ──────

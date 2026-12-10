@@ -468,12 +468,28 @@
         </div>
        </div>
        <div class="flex border-b border-white/40 bg-white/20 p-2 gap-2 mt-6">
-        <button onclick="window.switchAiTab('builder')" id="tabBuilder" class="flex-1 py-2.5 rounded-xl font-semibold bg-white shadow-sm text-apple-text transition text-sm">Frasi d'Esempio</button>
+        <button onclick="window.switchAiTab('assistant')" id="tabAssistant" class="flex-1 py-2.5 rounded-xl font-semibold bg-white shadow-sm text-apple-text transition text-sm">💬 Assistente</button>
+        <button onclick="window.switchAiTab('builder')" id="tabBuilder" class="flex-1 py-2.5 rounded-xl font-semibold text-apple-textsec hover:bg-white/50 transition text-sm">Frasi d'Esempio</button>
         <button onclick="window.switchAiTab('extractor')" id="tabExtractor" class="flex-1 py-2.5 rounded-xl font-semibold text-apple-textsec hover:bg-white/50 transition text-sm">Estrai Vocaboli</button>
+      </div>
+
+      <!-- Assistente: chat che conosce l'account (js/assistant.js) -->
+      <div id="aiAssistantPanel" class="assist-panel">
+        <p class="assist-intro">L’assistente vede le tue statistiche, le parole che sai, quelle da ripassare, gli errori e la lezione attuale. Può preparare quiz e flashcard su misura, aggiungere vocaboli e cambiare obiettivo o lezione: prima di ogni modifica ti chiede conferma.</p>
+        <div id="assistChat" class="assist-chat" aria-live="polite"></div>
+        <div id="assistSuggest" class="assist-suggest"></div>
+        <div class="assist-compose">
+          <textarea id="assistInput" rows="2" onkeydown="window.assistKeydown(event)" class="glass-input assist-input" placeholder="Scrivi all’assistente…" aria-label="Messaggio per l’assistente"></textarea>
+          <button id="assistSendBtn" onclick="window.assistSend()" class="assist-send" aria-label="Invia">➤</button>
+        </div>
+        <div class="assist-foot">
+          <span>Le domande e i dati di studio (non la password) vengono inviati al servizio AI scelto sopra. La chat resta su questo dispositivo.</span>
+          <button type="button" onclick="window.assistClear()" class="assist-clear">Nuova chat</button>
+        </div>
       </div>
       
       <!-- Costruttore -->
-      <div id="aiBuilderPanel" class="p-8 max-w-2xl mx-auto text-center">
+      <div id="aiBuilderPanel" class="p-8 max-w-2xl mx-auto text-center hidden">
         <h3 class="text-2xl font-bold mb-2 text-apple-text tracking-tight" data-i18n="sentenceBuilderTitle">Costruttore di Frasi</h3>
         <p class="text-apple-textsec mb-6 text-sm">Inserisci un vocabolo. L'IA genererà gratuitamente 3 frasi contestualizzate HSK1.</p>
         <div class="flex flex-col sm:flex-row gap-3 mb-2">
@@ -771,6 +787,7 @@
 <script src="js/dictation.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/account.js"></script>
+<script src="js/assistant.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/init.js"></script>
