@@ -12,7 +12,10 @@ per ogni corso (Politecnico, Tongji) e lingua (italiano, inglese), controlla che
   - Flashcard Sfoglia: "La sapevo / Non la sapevo" visibili e funzionanti;
   - Flashcard Memory: dopo aver girato la carta "Sbagliato / Esatto" siano sullo schermo;
   - Mega-Quiz: dopo ogni risposta "Continua" sia sullo schermo e la domanda successiva in vista;
-  - offline: ogni file caricato da index.html sia in APP_SHELL (sw.js), finisca in cache e l'app si apra senza rete.
+  - classifiche: si caricano e la propria riga è evidenziata;
+  - offline: ogni file caricato da index.html sia in APP_SHELL (sw.js), finisca in cache e l'app si apra senza rete,
+    restando collegati all'account senza rifare l'accesso.
+Gli account non sono veri: le richieste a Supabase ricevono risposte finte (mock_supabase).
 Esce con errore (codice 1) se qualcosa non va, stampando cosa e dove.
 
 Serve:  pip install playwright   (usa il browser già installato: non scarica nulla)
@@ -66,8 +69,11 @@ JS_OVERFLOW = """sec => {
 
 JS_LOGIN = """async ([course, lang]) => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  window.setLoginMode('login');
   document.getElementById('usernameInput').value = 'SmokeTest';
-  window.loginUser();
+  document.getElementById('passwordInput').value = 'password-di-prova';
+  await window.loginUser();
+  if (document.getElementById('loginModal').style.display !== 'none') throw new Error('accesso non riuscito: ' + document.getElementById('loginError').innerText);
   window.selectCourse(course);
   await wait(300);
   if (window.currentLang !== lang) window.toggleLanguage();
@@ -75,6 +81,43 @@ JS_LOGIN = """async ([course, lang]) => {
   window.goHome();
   await wait(300);
 }"""
+
+
+# ── Finto server degli account: il test non crea account veri ────────────────
+SUPABASE = "https://qlluokwjzurydzdzwwcb.supabase.co"
+ME, OTHER = "00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"
+
+
+def mock_supabase(ctx):
+    import json as _json
+    import time as _time
+    state = {"progress": None}
+
+    def handle(route):
+        req, url = route.request, route.request.url
+        ok = lambda body, status=200: route.fulfill(status=status, body=_json.dumps(body), headers={"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"})
+        if "/auth/v1/token" in url or "/auth/v1/signup" in url:
+            return ok({"access_token": "tok", "refresh_token": "ref", "expires_in": 3600,
+                       "expires_at": int(_time.time()) + 3600, "user": {"id": ME}})
+        if "/auth/v1/logout" in url:
+            return route.fulfill(status=204, body="")
+        if "/rest/v1/profiles" in url:
+            return ok([{"nickname": "SmokeTest"}])
+        if "/rest/v1/progress" in url:
+            if req.method == "GET":
+                return ok([{"snapshot": state["progress"]}] if state["progress"] else [])
+            state["progress"] = _json.loads(req.post_data or "{}").get("snapshot")
+            return route.fulfill(status=201, body="")
+        if "/rest/v1/leaderboard_stats" in url:
+            return route.fulfill(status=201, body="")
+        if "/rest/v1/leaderboard" in url:
+            course = "tongji" if "course=eq.tongji" in url else "polimi"
+            return ok([{"user_id": ME, "nickname": "SmokeTest", "quizzes": 3, "answers": 30, "correct": 20, "words_known": 12,
+                        "streak": 2, "lesson": 4 if course == "tongji" else None, "week": "", "week_quizzes": 0, "week_answers": 0, "week_correct": 0},
+                       {"user_id": OTHER, "nickname": "AltroStudente", "quizzes": 5, "answers": 60, "correct": 50, "words_known": 30,
+                        "streak": 1, "lesson": 6 if course == "tongji" else None, "week": "", "week_quizzes": 0, "week_answers": 0, "week_correct": 0}])
+        return ok([])
+    ctx.route(SUPABASE + "/**", handle)
 
 
 class Report:
@@ -133,6 +176,15 @@ def run_case(page, base, course, lang, rep):
     page.evaluate("() => window.showView('sec-stats')")
     page.wait_for_timeout(250)
     rep.check(visible(page, "#statsOverview > *"), where, "statistiche: i numeri principali non sono sullo schermo all'apertura")
+
+    # Classifiche: si caricano, ci sono io (evidenziato) e un altro studente
+    page.evaluate("() => { window.goHome(); window.showView('sec-ranking'); }")
+    page.wait_for_function("() => !/…|\\.\\.\\./.test(document.getElementById('rankInfo').innerText) || document.querySelectorAll('#rankList .rank-row').length")
+    page.evaluate("() => window.setRankPeriod('all')")
+    page.wait_for_timeout(200)
+    rows = page.evaluate("() => [...document.querySelectorAll('#rankList .rank-row')].map(r => r.classList.contains('rank-me'))")
+    rep.check(len(rows) == 2 and rows.count(True) == 1, where, f"classifiche: attese 2 righe con la mia evidenziata, trovate {rows}")
+    page.evaluate("() => window.goHome()")
 
     # Flashcard › Sfoglia
     page.evaluate("() => { window.showView('sec-flash'); window.setFcTab('browse'); window.scrollTo(0, 0); }")
@@ -198,8 +250,11 @@ def check_offline(browser, base, rep):
     rep.check(not missing, "offline", "file caricati da index.html ma assenti da APP_SHELL in sw.js: " + ", ".join(missing))
 
     ctx = browser.new_context(viewport={"width": W, "height": H})
+    mock_supabase(ctx)
     page = ctx.new_page()
     page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
     page.evaluate("() => navigator.serviceWorker.ready")
     page.wait_for_timeout(1500)
     cached = page.evaluate("""async () => {
@@ -211,7 +266,9 @@ def check_offline(browser, base, rep):
     ctx.set_offline(True)
     page.reload()
     page.wait_for_function("() => typeof window.loginUser === 'function'")
-    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    page.wait_for_timeout(800)
+    still_in = page.evaluate("() => document.getElementById('loginModal').style.display === 'none' && window.currentUser === 'SmokeTest'")
+    rep.check(still_in, "offline", "riaprendo l'app (senza rete) bisogna rifare l'accesso: la sessione non è stata ricordata")
     tiles = page.evaluate("() => document.querySelectorAll('#homeTiles .home-tile').length")
     rep.check(tiles >= 8, "offline", "senza rete l'app non si apre correttamente")
     ctx.close()
@@ -234,6 +291,7 @@ def main():
             for lang in ("it", "en"):
                 ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=True,
                                           device_scale_factor=2, service_workers="block")
+                mock_supabase(ctx)
                 ctx.set_default_timeout(5000)  # un pulsante mancante fa fallire subito, senza attese lunghe
                 ctx.set_default_navigation_timeout(30000)  # il caricamento aspetta anche le librerie da internet
                 page = ctx.new_page()

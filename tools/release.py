@@ -29,6 +29,7 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 LOCAL_COPY_FILES = ["tongji_data.js", "tongji_en.js", "i18n_en.js", "app.css"]
 LOCAL_COPY_DIRS = ["js", "css"]  # copiate per intero (i file tolti qui vengono tolti anche nella copia)
 SECRET_PATTERNS = [r"gsk_[A-Za-z0-9]{20,}", r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}",
+                   r"sb_secret_[A-Za-z0-9_-]{10,}",  # chiave segreta di Supabase (mai nell'app)
                    r"sk-[A-Za-z0-9]{20,}", r"AIza[0-9A-Za-z_\-]{30,}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"]
 AUTHOR = ["-c", "user.name=Luigi Latagliata", "-c", "user.email=luigi.latagliata05@gmail.com"]
 

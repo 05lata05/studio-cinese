@@ -54,11 +54,40 @@
       <button type="button" data-lang-choice="it" onclick="window.setLanguage('it')" lang="it" class="px-4 py-2 rounded-full text-sm font-semibold transition bg-gray-100 text-apple-text">🇮🇹 Italiano</button>
       <button type="button" data-lang-choice="en" onclick="window.setLanguage('en')" lang="en" class="px-4 py-2 rounded-full text-sm font-semibold transition bg-gray-100 text-apple-text">🇬🇧 English</button>
     </div>
-    <div class="text-5xl mb-4" aria-hidden="true">👤</div>
-    <h3 id="loginTitle" class="text-2xl font-bold text-apple-text mb-2 tracking-tight">Benvenuto!</h3>
-    <p class="text-apple-textsec text-sm mb-6">Inserisci il tuo nome per accedere al tuo profilo e ai tuoi salvataggi isolati.</p>
-    <input type="text" id="usernameInput" aria-label="Il tuo nome" placeholder="Il tuo nome..." class="glass-input w-full p-4 rounded-xl mb-6 text-center text-lg font-bold" onkeypress="if(event.key==='Enter') window.loginUser()">
-    <button onclick="window.loginUser()" class="w-full bg-apple-blue hover:bg-apple-bluedark text-white font-bold py-3.5 rounded-xl shadow-md transition text-lg">Accedi</button>
+    <div class="text-5xl mb-3" aria-hidden="true">👤</div>
+    <h3 id="loginTitle" class="text-2xl font-bold text-apple-text mb-4 tracking-tight">Benvenuto!</h3>
+    <div class="fc-tabs" role="tablist">
+      <button type="button" id="loginTabLogin" role="tab" aria-selected="true" class="fc-tab-on" onclick="window.setLoginMode('login')">Accedi</button>
+      <button type="button" id="loginTabSignup" role="tab" aria-selected="false" onclick="window.setLoginMode('signup')">Crea account</button>
+    </div>
+    <form onsubmit="event.preventDefault(); window.loginUser();" class="flex flex-col gap-3 text-left">
+      <label for="usernameInput" class="text-xs font-semibold text-apple-textsec uppercase tracking-wider pl-1">Nickname</label>
+      <input type="text" id="usernameInput" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="es. luigi_05" class="glass-input w-full p-3.5 rounded-xl text-lg font-bold">
+      <label for="passwordInput" class="text-xs font-semibold text-apple-textsec uppercase tracking-wider pl-1">Password</label>
+      <input type="password" id="passwordInput" autocomplete="current-password" placeholder="••••••" class="glass-input w-full p-3.5 rounded-xl text-lg">
+      <div id="password2Row" class="hidden flex flex-col gap-3">
+        <label for="password2Input" class="text-xs font-semibold text-apple-textsec uppercase tracking-wider pl-1">Ripeti la password</label>
+        <input type="password" id="password2Input" autocomplete="new-password" placeholder="••••••" class="glass-input w-full p-3.5 rounded-xl text-lg">
+      </div>
+      <p id="signupNotice" class="hidden text-xs text-apple-textsec leading-relaxed bg-white/60 border border-gray-200 rounded-xl p-3">Il tuo nickname e le tue statistiche (quiz completati, risposte giuste, parole imparate, giorni di fila, lezione raggiunta) saranno visibili agli altri utenti nelle classifiche. I progressi vengono salvati nel tuo account. Non usare il tuo nome e cognome se non vuoi essere riconoscibile.</p>
+      <p id="loginError" class="text-sm font-semibold text-[#D70015] min-h-[1.25rem]" role="alert"></p>
+      <button type="submit" id="loginBtn" class="w-full bg-apple-blue hover:bg-apple-bluedark text-white font-bold py-3.5 rounded-xl shadow-md transition text-lg">Accedi</button>
+      <p class="text-xs text-apple-textsec leading-relaxed text-center">Su questo dispositivo resterai collegato finché non premi “Esci”. Se dimentichi la password, chiedi all’amministratore dell’app di reimpostarla.</p>
+    </form>
+  </div>
+</div>
+
+<!-- MODALE: PROFILI DI PRIMA DEGLI ACCOUNT DA PORTARE NELL'ACCOUNT -->
+<div id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle" class="fixed inset-0 bg-black/40 backdrop-blur-md items-center justify-center z-[1001] p-4" style="display:none;">
+  <div class="bg-white/90 backdrop-blur-2xl p-6 sm:p-8 rounded-3xl shadow-2xl border border-white max-w-md w-full text-center">
+    <div class="text-4xl mb-3" aria-hidden="true">📦</div>
+    <h3 id="importTitle" class="text-xl font-bold text-apple-text mb-2 tracking-tight">Progressi già presenti su questo dispositivo</h3>
+    <p class="text-apple-textsec text-sm mb-4 leading-relaxed">Su questo dispositivo ci sono progressi salvati con questi profili. Scegli quali portare nel tuo account: verranno uniti ai suoi e saranno disponibili su tutti i tuoi dispositivi.</p>
+    <div id="importList" class="flex flex-col gap-2 mb-5 text-left"></div>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <button onclick="window.finishImport(false)" class="flex-1 bg-white border border-gray-200 text-apple-text font-semibold py-3 rounded-xl shadow-sm transition">Non ora</button>
+      <button onclick="window.finishImport(true)" class="flex-1 bg-apple-blue hover:bg-apple-bluedark text-white font-bold py-3 rounded-xl shadow-md transition">Porta nell’account</button>
+    </div>
   </div>
 </div>
 
@@ -236,6 +265,27 @@
     </div>
   </section>
 
+  <!-- CLASSIFICHE -->
+  <section class="glass-panel rounded-3xl overflow-hidden">
+    <div onclick="window.toggleSection('sec-ranking', 'icon-ranking')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">🏆</span> Classifiche</h2>
+      <span id="icon-ranking" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
+    </div>
+    <div id="sec-ranking" class="p-6 hidden">
+      <p id="rankCourse" class="text-sm font-semibold text-apple-textsec mb-3"></p>
+      <div class="fc-tabs" role="tablist">
+        <button type="button" id="rankTabWeek" role="tab" aria-selected="true" class="fc-tab-on" onclick="window.setRankPeriod('week')">📅 Questa settimana</button>
+        <button type="button" id="rankTabAll" role="tab" aria-selected="false" onclick="window.setRankPeriod('all')">🏅 Da sempre</button>
+      </div>
+      <div class="flex items-center gap-2 mb-3">
+        <select id="rankMetric" onchange="window.renderRanking()" aria-label="Classifica" style="min-width:0" class="glass-input flex-1 p-3 rounded-xl text-apple-text text-sm appearance-none"></select>
+        <button onclick="window.loadRanking()" class="bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-4 rounded-xl shadow-sm transition text-sm whitespace-nowrap" aria-label="Aggiorna le classifiche">🔄</button>
+      </div>
+      <ol id="rankList" class="rank-list"></ol>
+      <p id="rankInfo" class="text-xs text-apple-textsec mt-3 leading-relaxed" aria-live="polite"></p>
+    </div>
+  </section>
+
   <!-- BACKUP E SINCRONIZZAZIONE (riquadro separato, per non coprire le statistiche) -->
   <section class="glass-panel rounded-3xl overflow-hidden">
     <div onclick="window.toggleSection('sec-backup', 'icon-backup')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
@@ -243,6 +293,17 @@
       <span id="icon-backup" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
     </div>
     <div id="sec-backup" class="p-6 hidden">
+      <!-- ACCOUNT -->
+      <div class="bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
+        <h3 class="font-bold text-apple-text text-lg tracking-tight">👤 Account</h3>
+        <p id="accountWho" class="text-sm text-apple-text font-semibold mt-1"></p>
+        <p id="accountSyncStatus" class="text-xs text-apple-textsec mt-1 leading-relaxed" aria-live="polite"></p>
+        <div class="flex flex-col sm:flex-row gap-2 mt-4">
+          <button onclick="window.cloudSync(false)" class="bg-apple-blue hover:bg-apple-bluedark text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">☁️ Salva ora nell’account</button>
+          <button onclick="window.logoutUser()" class="bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">Esci da questo dispositivo</button>
+          <button onclick="window.deleteMyAccount()" class="bg-white/80 hover:bg-white border border-red-200 text-[#D70015] font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🗑️ Elimina account</button>
+        </div>
+      </div>
       <!-- BACKUP BUTTONS -->
       <div class="flex flex-wrap gap-3 mb-8 bg-white/50 p-4 rounded-2xl border border-white/60 justify-center">
         <button onclick="window.exportBackup()" class="bg-apple-blue text-white px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-apple-bluedark transition">📥 Esporta Backup</button>
@@ -709,6 +770,7 @@
 <script src="js/lessons.js"></script>
 <script src="js/dictation.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/account.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/init.js"></script>

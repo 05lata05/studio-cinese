@@ -17,7 +17,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
   - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture)
   - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
   - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
-  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js`
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche)
   - `navigation.js` home a riquadri e schermate · `init.js` avvio
 - `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
@@ -25,6 +25,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
 - `i18n_en.js` — testi dell'interfaccia in inglese (italiano → inglese), usati quando la lingua è English
 - `tongji_src/` — sorgenti dei contenuti Tongji: `lessons_a.py` (lezioni 1-7), `lessons_b.py` (8-13), `lessons_c.py` (14-19), `lessons_d.py` (20-25), `extra_quiz.py` (esercizi aggiuntivi per lezione), `common.py` (personaggi, categorie, classificatori) e `build.py` (controlla e genera `tongji_data.js`)
 - `app.css` — stili Tailwind già compilati, **generato**: si rigenera con `python tools/build_css.py` (poi apri l'indirizzo che stampa) quando in `index.html` si usano classi nuove
+- `supabase/schema.sql` — tabelle, regole di accesso e funzioni del database Supabase usato da account e classifiche (già eseguito; serve solo per rifare il database da zero)
 - `tools/` — `release.py`, che prepara ogni rilascio (vedi sotto); `smoke_test.py`, il test automatico "da telefono"; `build_css.py` e `gen_css.html`, che generano `app.css`; `check_i18n.py`, che controlla che ogni testo dell'interfaccia abbia la traduzione inglese
 - `manifest.json` — nome, icone, colori dell'app installata
 - `sw.js` — service worker (funzionamento offline + aggiornamenti in background)
@@ -54,11 +55,26 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
   "📋 Elenco modelli" scarica i modelli disponibili e "🔌 Prova collegamento" spiega cosa non va (rete, chiave, indirizzo, modello). Ogni servizio ha la sua chiave. Chiavi e impostazioni restano solo sul dispositivo: non finiscono nel codice, nel backup o nella sincronizzazione, come chiede anche la guida di Tongji.
 - **Progressi per lezione** e punti deboli (corso Tongji), **ricerca nella grammatica**, **tema scuro**.
 - **App in italiano o in inglese** (scelta nella schermata di accesso o con il pulsante IT/EN in alto; al primo avvio segue la lingua del browser): in inglese sono tradotti interfaccia, significati dei vocaboli, spiegazioni, esercizi e tutti i contenuti del corso Tongji, quindi l'app è usabile anche da chi non parla italiano.
-- **Sincronizzazione** tra dispositivi tramite un Gist segreto di GitHub (Statistiche e Backup › ☁️): serve un token fine-grained con il solo permesso "Gists: Read and write", salvato solo sul dispositivo.
+- **Sincronizzazione con Gist** (facoltativa, in più rispetto all'account) tramite un Gist segreto di GitHub (Account e backup › ☁️): serve un token fine-grained con il solo permesso "Gists: Read and write", salvato solo sul dispositivo.
 
 Per modificare i contenuti Tongji: cambia i file in `tongji_src/`, poi esegui `python build.py` dentro quella cartella (con `PYTHONIOENCODING=utf-8` su Windows). Se qualcosa non torna (frasi da riordinare che non ricompongono la frase, opzioni doppie, vocaboli ripetuti…) la build si ferma e indica l'errore.
 
 Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduzione` in `tongji_src/en_*.tsv` (il codice sono i primi 8 caratteri dello SHA-1 del testo italiano). Se aggiungi o cambi un testo, la build si ferma e scrive in `tongji_src/en_todo.tsv` le righe da tradurre: completa la traduzione, spostala in uno dei file `en_*.tsv` e rilancia la build (controlla anche che i caratteri cinesi nella traduzione siano gli stessi dell'originale). I testi dell'interfaccia stanno in `i18n_en.js`: ogni testo passato a `t('…')` in `index.html` deve avere lì la sua traduzione, con gli stessi segnaposto (`{n}`, `{name}`…); `python tools/check_i18n.py` segnala quelli mancanti.
+
+## Account e classifiche
+- **Accesso con nickname e password**: la prima volta su ogni dispositivo si accede (o si crea l'account), poi si resta collegati finché non si preme "Esci". Il nickname è unico, non distingue maiuscole e minuscole e non si può cambiare.
+- **I progressi stanno nell'account** (database [Supabase](https://supabase.com), progetto `qlluokwjzurydzdzwwcb`, piano gratuito) e si ritrovano su ogni dispositivo. Il salvataggio parte da solo pochi secondi dopo ogni modifica e quando si chiude l'app. Senza rete l'app funziona come prima e invia tutto alla prima connessione.
+- **Profili di prima degli account**: al primo accesso l'app propone di portare nell'account i profili già salvati sul dispositivo. I progressi vengono uniti, non sostituiti, e i dati locali restano comunque sul dispositivo.
+- **Classifiche** (riquadro 🏆), per corso: questa settimana (quiz completati, risposte giuste, percentuale di risposte giuste dopo almeno 50 risposte) e da sempre (parole imparate, giorni di fila, lezione raggiunta nel corso Tongji). Tutti gli utenti compaiono; l'app lo dice quando si crea l'account.
+- **Sicurezza**: nell'app c'è solo la chiave *pubblica* di Supabase, che è fatta per stare nel codice. Le regole del database (RLS) fanno sì che ognuno legga e scriva solo i propri progressi e i propri numeri in classifica; degli altri si vedono solo nickname e numeri. La chiave segreta (`sb_secret_…`) **non va mai messa nel repository**: `release.py` si ferma se la trova. I numeri delle classifiche sono calcolati dall'app, quindi un utente esperto potrebbe falsificare i propri.
+- **Password dimenticata**: non ci sono email, la reimposta l'amministratore. In Supabase › SQL Editor:
+  ```sql
+  update auth.users set encrypted_password = extensions.crypt('NUOVA_PASSWORD', extensions.gen_salt('bf'))
+  where email = 'nickname_in_minuscolo@users.studio-cinese.app';
+  ```
+  poi si comunica la nuova password all'utente, che può accedere subito. L'email `…@users.studio-cinese.app` è finta: serve solo a Supabase.
+- **Eliminare un account**: l'utente può farlo da "Account e backup" › "Elimina account" (cancella anche progressi e posizione in classifica), oppure l'amministratore da Supabase › Authentication › Users.
+- In Supabase › Authentication › Sign In / Providers l'opzione **"Confirm email" deve restare spenta**, altrimenti nessuno riesce a registrarsi.
 
 ## Statistiche d'uso (solo per l'amministratore)
 L'app conta in forma **anonima** come viene usata, con [GoatCounter](https://www.goatcounter.com), un servizio gratuito senza cookie. Il codice è in `js/analytics.js`.
@@ -66,7 +82,7 @@ L'app conta in forma **anonima** come viene usata, con [GoatCounter](https://www
 - **Cosa non viene mai inviato**: il nome del profilo, le risposte, i vocaboli e i progressi.
 - **Dove si vede**: nel pannello del proprio account GoatCounter, visibile solo a chi ha l'account.
 - Si conta solo dal sito pubblicato: test, server locale e copia locale non inviano nulla. Con `GOATCOUNTER_CODE` vuoto in `js/analytics.js` le statistiche sono spente.
-- Ogni utente può disattivarle da "☁️ Backup e sincronizzazione" › "Statistiche anonime d'uso". Conviene farlo anche sui propri dispositivi, così il proprio studio non si mescola ai numeri degli altri.
+- Ogni utente può disattivarle da "Account e backup" › "Statistiche anonime d'uso". Conviene farlo anche sui propri dispositivi, così il proprio studio non si mescola ai numeri degli altri.
 
 ## Come installarla
 L'app è su **https://05lata05.github.io/studio-cinese/**. Si può usare direttamente dal browser oppure installarla come app: in quel caso ha la sua icona, si apre in una finestra propria e funziona anche senza connessione, dopo la prima apertura.
@@ -85,7 +101,7 @@ L'app è su **https://05lata05.github.io/studio-cinese/**. Si può usare diretta
 
 Dopo l'installazione l'app si trova nel menu Start (Windows), nella cartella Applicazioni o nel Dock (Mac) o tra le applicazioni (Linux). Per toglierla: in Chrome o Edge apri l'app, menu (⋮ o …) in alto nella sua finestra → "Disinstalla"; sul Mac trascina l'icona fuori dal Dock e cancellala dalla cartella Applicazioni.
 
-**Primo accesso:** scegli la lingua (italiano o inglese), scrivi un nome per il profilo e scegli il corso. I progressi restano salvati su quel dispositivo e browser. Per averli anche su un altro dispositivo usa "☁️ Backup e sincronizzazione" nella home.
+**Primo accesso:** scegli la lingua (italiano o inglese), crea un account con nickname e password (o accedi, se ce l'hai già) e scegli il corso. I progressi sono salvati nell'account: su un altro dispositivo basta accedere con lo stesso nickname. Vedi [Account e classifiche](#account-e-classifiche).
 
 ### Installation (English)
 The app runs at **https://05lata05.github.io/studio-cinese/** and is fully available in English: pick "🇬🇧 English" on the login screen, or use the IT/EN button at the top.
@@ -95,7 +111,7 @@ The app runs at **https://05lata05.github.io/studio-cinese/** and is fully avail
 - **Safari on Mac** (macOS Sonoma 14 or later): File → "Add to Dock".
 - **Firefox** cannot install web apps: use it as a normal website.
 
-Once installed, the app has its own icon (Start menu, Applications folder / Dock), opens in its own window and also works offline after the first launch. To remove it, open the app and choose "Uninstall" from its window menu (Chrome/Edge), or remove it from the Dock and the Applications folder (Mac). Progress is stored on each device; use "☁️ Backup and sync" on the home screen to move it between devices.
+Once installed, the app has its own icon (Start menu, Applications folder / Dock), opens in its own window and also works offline after the first launch. To remove it, open the app and choose "Uninstall" from its window menu (Chrome/Edge), or remove it from the Dock and the Applications folder (Mac). On first launch create an account (nickname + password): progress is saved to the account, so on another device you just sign in with the same nickname. The 🏆 Leaderboards tile compares your stats with other students'.
 
 ## Aggiornare l'app in futuro
 Dopo ogni modifica basta un comando, dentro la cartella `pwa`:
@@ -105,7 +121,7 @@ Dopo ogni modifica basta un comando, dentro la cartella `pwa`:
 Lo script si ferma al primo problema e, se va tutto bene, fa il commit. In ordine:
 1. **Contenuti Tongji**: esegue `tongji_src/build.py`, che controlla e rigenera i dati.
 2. **Traduzioni**: `tools/check_i18n.py`.
-3. **Test da telefono**: `tools/smoke_test.py` apre l'app con Edge a 375×812 nei due corsi e nelle due lingue. Controlla errori JavaScript, schermate vuote, elementi che escono dai bordi, statistiche visibili all'apertura, i pulsanti "La sapevo / Non la sapevo", "Sbagliato / Esatto" del Memory e "Continua" del Mega-Quiz; verifica anche che l'app funzioni offline. Con `--show` si vede il browser mentre lavora.
+3. **Test da telefono**: `tools/smoke_test.py` apre l'app con Edge a 375×812 nei due corsi e nelle due lingue. Controlla errori JavaScript, schermate vuote, elementi che escono dai bordi, statistiche visibili all'apertura, i pulsanti "La sapevo / Non la sapevo", "Sbagliato / Esatto" del Memory e "Continua" del Mega-Quiz; verifica anche che l'app funzioni offline. Supabase è simulato: il test non tocca il database vero. Con `--show` si vede il browser mentre lavora.
 4. **Cache del service worker**: `CACHE_NAME` in `sw.js` è calcolato dal contenuto dei file e cambia da solo quando cambiano, così i telefoni ricevono la nuova versione. Non modificarlo a mano. Se aggiungi un file all'app (es. un nuovo `js/…`), aggiungilo sia a `index.html` sia ad `APP_SHELL` in `sw.js`: se te ne dimentichi il test lo segnala.
 5. **Copia locale**: aggiorna `../studio_cinese_v4_1.html` (senza i tag PWA) e i file di dati nella cartella sopra.
 6. **Segreti**: blocca il rilascio se nelle modifiche c'è qualcosa che sembra un token o una chiave.

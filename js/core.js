@@ -269,7 +269,7 @@ function applyStoragePayload(data = {}) {
   window.mqSeen                    = (data.seen && data.seen.s) ? data.seen : { n: 0, s: {} };
 }
 
-const HISTORY_CAP = 200; // quiz conservati nello storico (i più recenti)
+const HISTORY_CAP = 1000; // quiz conservati nello storico (i più recenti): contano anche per le classifiche
 
 window.saveToLocal = function () {
   if (!window.currentUser) return;

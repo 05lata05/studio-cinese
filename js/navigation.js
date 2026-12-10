@@ -6,6 +6,7 @@
 // toggleSection (es. ✍️ → Laboratorio Tratti) ora apre la sua schermata. Il tasto indietro del telefono torna alla home.
 const HOME_VIEWS = [
   { sec: 'sec-stats',     icon: 'icon-stats',     emoji: '📊', title: 'Statistiche',           desc: 'Progressi, parole imparate e storico dei quiz' },
+  { sec: 'sec-ranking',   icon: 'icon-ranking',   emoji: '🏆', title: 'Classifiche',           desc: 'Confrontati con gli altri studenti' },
   { sec: 'sec-lessons',   icon: 'icon-lessons',   emoji: '📖', title: 'Lezioni del corso',     desc: 'Vocaboli, grammatica e testi di ogni lezione', tongji: true },
   { sec: 'sec-mega-quiz', icon: 'icon-mega-quiz', emoji: '📝', title: 'Mega-Quiz Interattivo', desc: 'Grammatica, frasi, letture' },
   { sec: 'sec-flash',     icon: 'icon-flash',     emoji: '🗂️', title: 'Flashcards',            desc: 'Memory e carte da sfogliare' },
@@ -13,7 +14,7 @@ const HOME_VIEWS = [
   { sec: 'sec-writer',    icon: 'icon-writer',    emoji: '✍️', title: 'Laboratorio Tratti',    desc: 'Ordine dei tratti e dettato' },
   { sec: 'sec-ai',        icon: 'icon-ai',        emoji: '✨', title: 'AI Tutor Interattivo',  desc: 'Frasi di esempio ed estrazione vocaboli' },
   { sec: 'sec-import',    icon: 'icon-import',    emoji: '📥', title: 'Aggiungi Manuale',      desc: 'Inserisci un nuovo vocabolo' },
-  { sec: 'sec-backup',    icon: 'icon-backup',    emoji: '☁️', title: 'Backup e sincronizzazione', desc: 'Esporta, importa e sincronizza i progressi' }
+  { sec: 'sec-backup',    icon: 'icon-backup',    emoji: '☁️', title: 'Account e backup',      desc: 'Account, esportazione e sincronizzazione' }
 ];
 const rawToggleSection = window.toggleSection;
 let currentView = null;
