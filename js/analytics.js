@@ -8,7 +8,7 @@
 
 // Codice del tuo account GoatCounter: se il tuo indirizzo è https://studio-cinese.goatcounter.com scrivi 'studio-cinese'.
 // Vuoto = statistiche spente.
-const GOATCOUNTER_CODE = '';
+const GOATCOUNTER_CODE = 'studio-cinese';
 // Si conta solo dal sito pubblicato: test, server locale e copia aperta con doppio clic non inviano nulla
 const ANALYTICS_HOSTS = ['05lata05.github.io'];
 const ANALYTICS_OFF_KEY = 'studioCinese_analyticsOff';

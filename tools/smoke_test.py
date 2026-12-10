@@ -97,6 +97,15 @@ def visible(page, selector):
     }""", selector)
 
 
+def starts_visible(page, selector):
+    """True se l'inizio dell'elemento è sullo schermo (per testi che possono essere più alti dello schermo)."""
+    return page.evaluate("""sel => {
+      const e = document.querySelector(sel); if (!e) return false;
+      const r = e.getBoundingClientRect();
+      return r.height > 0 && r.top >= 0 && r.top < window.innerHeight - 40;
+    }""", selector)
+
+
 def run_case(page, base, course, lang, rep):
     where = f"{course}/{lang}"
     page.goto(f"{base}/index.html")
@@ -172,7 +181,7 @@ def run_case(page, base, course, lang, rep):
         page.click("#mqNextBtn")
         page.wait_for_timeout(250)
         if page.evaluate("() => window.megaQuizState.active"):
-            rep.check(visible(page, "#mqQuestionText"), where, "Mega-Quiz: la domanda successiva non parte in vista")
+            rep.check(starts_visible(page, "#mqQuestionText"), where, "Mega-Quiz: la domanda successiva non parte in vista")
     page.evaluate("() => { if (window.megaQuizState && window.megaQuizState.active) window.endMegaQuiz(false); window.goHome(); }")
 
 
