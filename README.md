@@ -46,7 +46,12 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **Esercizi generati per ogni lezione Tongji**, oltre a quelli scritti a mano: significato delle frasi di dialoghi e grammatica (cinese ⇄ traduzione) e caratteri mancanti nelle parole.
 - **Dettato (听写)** nel Laboratorio Tratti: a mano (controllo dei tratti, serve la connessione la prima volta) o con la tastiera cinese.
 - **AI Tutor collegato al corso**: frasi ed "esercizi su misura" con il solo vocabolario studiato.
-- **Servizio AI a scelta** (sezione AI Tutor): Groq, con chiave gratuita e da qualsiasi rete, oppure un servizio compatibile OpenAI come quello che Tongji dà ai suoi studenti (indirizzo, modello e chiave personale; funziona solo dal Wi-Fi del campus). "📋 Elenco modelli" scarica i modelli disponibili e "🔌 Prova collegamento" spiega cosa non va (rete del campus, chiave, indirizzo, modello). Chiavi e impostazioni restano solo sul dispositivo: non finiscono nel codice, nel backup o nella sincronizzazione.
+- **Servizio AI a scelta** (sezione AI Tutor):
+  - **Groq**: chiave gratuita, funziona da qualsiasi rete;
+  - **Tongji** (同济大学人工智能服务平台): indirizzo già impostato (`https://agi.tongji.edu.cn/v1`). Ogni studente crea la propria chiave su agi.tongji.edu.cn, nella pagina «我的 APIKey», e la incolla nell'app. Funziona solo dalla rete del campus o con la VPN di Tongji. Modello predefinito `DeepSeek-V4.1-Flash`; i modelli "Flash" consumano meno dei 1000 punti settimanali;
+  - **altro servizio compatibile OpenAI**, con indirizzo, modello e chiave.
+
+  "📋 Elenco modelli" scarica i modelli disponibili e "🔌 Prova collegamento" spiega cosa non va (rete, chiave, indirizzo, modello). Ogni servizio ha la sua chiave. Chiavi e impostazioni restano solo sul dispositivo: non finiscono nel codice, nel backup o nella sincronizzazione, come chiede anche la guida di Tongji.
 - **Progressi per lezione** e punti deboli (corso Tongji), **ricerca nella grammatica**, **tema scuro**.
 - **App in italiano o in inglese** (scelta nella schermata di accesso o con il pulsante IT/EN in alto; al primo avvio segue la lingua del browser): in inglese sono tradotti interfaccia, significati dei vocaboli, spiegazioni, esercizi e tutti i contenuti del corso Tongji, quindi l'app è usabile anche da chi non parla italiano.
 - **Sincronizzazione** tra dispositivi tramite un Gist segreto di GitHub (Statistiche e Backup › ☁️): serve un token fine-grained con il solo permesso "Gists: Read and write", salvato solo sul dispositivo.

@@ -373,11 +373,12 @@
             <label for="aiProviderSelect" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🤖 Servizio AI</label>
             <select id="aiProviderSelect" onchange="window.setAiProvider(this.value)" class="glass-input w-full p-3 rounded-xl text-sm text-apple-text appearance-none">
               <option value="groq">Groq (gratuito, da qualsiasi rete)</option>
-              <option value="custom">Tongji o altro servizio compatibile OpenAI</option>
+              <option value="tongji">Tongji – 同济大学人工智能服务平台</option>
+              <option value="custom">Altro servizio compatibile OpenAI</option>
             </select>
           </div>
           <div id="aiCustomFields" class="hidden flex flex-col gap-3">
-            <div>
+            <div id="aiUrlRow">
               <label for="aiBaseUrlInput" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🌐 Indirizzo del servizio</label>
               <input type="url" id="aiBaseUrlInput" autocomplete="off" spellcheck="false" class="glass-input w-full p-3 rounded-xl text-sm" placeholder="https://…/v1">
             </div>
@@ -389,7 +390,7 @@
               </div>
               <datalist id="aiModelList"></datalist>
             </div>
-            <p class="text-xs text-apple-textsec leading-relaxed px-1">Per il servizio di Tongji inserisci l’indirizzo e la chiave che ti ha dato l’università, poi premi “Elenco modelli” e scegline uno. Funziona solo collegato al Wi-Fi del campus.</p>
+            <p id="aiProviderNote" class="text-xs text-apple-textsec leading-relaxed px-1"></p>
           </div>
           <div>
             <label for="groqKeyInput" id="aiKeyLabel" class="block text-xs font-semibold text-apple-textsec uppercase tracking-wider mb-1.5 pl-1">🔑 La tua Groq API Key (gratuita)</label>
