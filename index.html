@@ -795,8 +795,21 @@
 // ─── PWA: registrazione service worker (abilita installazione + offline) ──────
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW registration failed:', err));
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      // L'app installata spesso non viene riaperta ma solo ripresa: a ogni ritorno controllo se c'è una versione nuova
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(err => console.error('SW registration failed:', err));
   });
+  // Versione nuova installata: ricarico la pagina per mostrarla subito (mai durante un quiz: aspetto che l'app vada in secondo piano)
+  let swReloadPending = false;
+  const swBusy = () => (window.megaQuizState && window.megaQuizState.active) || (window.fcQuizState && window.fcQuizState.active);
+  const swReload = () => { if (swReloadPending && !swBusy()) { swReloadPending = false; location.reload(); } };
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return; // prima installazione: la pagina è già quella giusta
+    swReloadPending = true; swReload();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') swReload(); });
 }
 
 </script>

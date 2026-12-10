@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-7387fc4c39'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-f81244cd0e'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -41,7 +41,8 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      // cache: 'reload' = scarica dal server, non dalla cache HTTP del browser (che può tenere la versione vecchia per qualche minuto)
+      .then((cache) => cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
