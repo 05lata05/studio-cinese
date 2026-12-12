@@ -226,6 +226,9 @@
       <!-- NUMERI PRINCIPALI (in cima) -->
       <div id="statsOverview" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"></div>
 
+      <!-- ANDAMENTO NEL TEMPO (js/stats-time.js) -->
+      <div id="timeStats" class="time-stats"></div>
+
       <!-- PROGRESSI PER LEZIONE (corso Tongji) -->
       <div id="tongjiProgressPanel" class="hidden bg-white/40 p-5 sm:p-6 rounded-3xl border border-white/60 mb-8">
         <h3 class="font-bold text-apple-text text-lg tracking-tight">📈 Progressi per lezione</h3>
@@ -268,7 +271,7 @@
   <!-- PRONUNCIA (js/speak.js) -->
   <section class="glass-panel rounded-3xl overflow-hidden">
     <div onclick="window.toggleSection('sec-speak', 'icon-speak')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
-      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">🎤</span> Pronuncia</h2>
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">🎤</span> Pronuncia (beta)</h2>
       <span id="icon-speak" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
     </div>
     <div id="sec-speak" class="p-6 hidden">
@@ -829,6 +832,7 @@
 <script src="js/ai.js"></script>
 <script src="js/writing.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/stats-time.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/dictation.js"></script>
 <script src="js/sync.js"></script>

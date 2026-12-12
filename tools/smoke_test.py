@@ -342,6 +342,11 @@ def check_speech(browser, base, rep):
     if "/audio/zh/" in src:
         status = page.evaluate("u => fetch(u).then(r => r.status)", src)
         rep.check(status == 200, "audio", f"il file audio {src} non esiste ({status})")
+    # Statistiche nel tempo
+    page.evaluate("() => window.showView('sec-stats')")
+    page.wait_for_timeout(200)
+    cards = page.evaluate("() => document.querySelectorAll('#timeStats .ts-card').length")
+    rep.check(cards == 4, "statistiche", f"andamento nel tempo: attesi 4 riquadri, trovati {cards}")
     # Pronuncia
     page.evaluate("() => window.showView('sec-speak')")
     page.select_option("#speakType", "sentences")

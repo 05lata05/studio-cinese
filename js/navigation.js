@@ -10,7 +10,7 @@ const HOME_VIEWS = [
   { sec: 'sec-lessons',   icon: 'icon-lessons',   emoji: '📖', title: 'Lezioni del corso',     desc: 'Vocaboli, grammatica e testi di ogni lezione', tongji: true },
   { sec: 'sec-mega-quiz', icon: 'icon-mega-quiz', emoji: '📝', title: 'Mega-Quiz Interattivo', desc: 'Grammatica, frasi, letture' },
   { sec: 'sec-flash',     icon: 'icon-flash',     emoji: '🗂️', title: 'Flashcards',            desc: 'Memory e carte da sfogliare' },
-  { sec: 'sec-speak',     icon: 'icon-speak',     emoji: '🎤', title: 'Pronuncia',             desc: 'Leggi ad alta voce, l’app controlla i toni' },
+  { sec: 'sec-speak',     icon: 'icon-speak',     emoji: '🎤', title: 'Pronuncia (beta)',      desc: 'Leggi ad alta voce, l’app controlla i toni' },
   { sec: 'sec-table',     icon: 'icon-table',     emoji: '📚', title: 'Tabella Vocaboli',      desc: 'Cerca e ascolta le parole' },
   { sec: 'sec-writer',    icon: 'icon-writer',    emoji: '✍️', title: 'Laboratorio Tratti',    desc: 'Ordine dei tratti e dettato' },
   { sec: 'sec-ai',        icon: 'icon-ai',        emoji: '✨', title: 'AI Tutor Interattivo',  desc: 'Assistente che conosce i tuoi progressi, frasi, vocaboli' },
