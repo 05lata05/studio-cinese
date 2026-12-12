@@ -159,6 +159,41 @@ for zh, mws in common.MEASURE:
     if zh in vocab_zh and lst:
         out["measure"].append([zh, lst])
 
+# ── pinyin: una sillaba per carattere (controllo comune ai due corsi, tools/pinyin_check.py) ──
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
+from pinyin_check import syllable_problem  # noqa: E402
+
+
+def check_py(where, zh, py):
+    if "→" in (py or ""):  # esempi che mostrano un cambio di tono (nǐ hǎo → ní hǎo)
+        return
+    p = syllable_problem((zh or "").replace("___", ""), (py or "").replace("___", ""))
+    if p:
+        err("%s: pinyin di %s — %s (%s)" % (where, zh, p, py))
+
+
+for v in out["vocab"]:
+    check_py("L%d vocab" % v[0], v[2], v[3])
+for L in out["lessons"]:
+    w = "L%d" % L["n"]
+    check_py(w + " titolo", L["zh"], L["py"])
+    for g in L["grammar"]:
+        for e in g["ex"]:
+            check_py(w + " grammatica", e[0], e[1])
+    if L["dialogue"]:
+        for ln in L["dialogue"]["lines"]:
+            check_py(w + " dialogo", ln[2], ln[3])
+    if L["reading"]:
+        check_py(w + " lettura", L["reading"]["zh"], L["reading"]["py"])
+        for q in L["reading"]["q"]:
+            check_py(w + " lettura (domanda)", q[0], q[1])
+    for x in L["extra"]:
+        check_py(w + " " + x["type"], x["zh"], x["py"])
+for c in out["cloze"]:
+    check_py("L%d cloze" % c[0], c[1], c[2])
+for r in out["reorder"]:
+    check_py("L%d riordina" % r[0], r[1], r[2])
+
 if errors:
     print("ERRORI (%d):" % len(errors))
     for e in errors:

@@ -351,6 +351,28 @@
           <button onclick="window.deleteMyAccount()" class="bg-white/80 hover:bg-white border border-red-200 text-[#D70015] font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🗑️ Elimina account</button>
         </div>
       </div>
+      <!-- PROMEMORIA GIORNALIERO (js/reminders.js) -->
+      <div id="reminderPanel" class="reminder-panel">
+        <div class="reminder-top">
+          <h3 class="reminder-title">🔔 Promemoria giornaliero</h3>
+          <label class="reminder-switch"><input type="checkbox" id="reminderToggle" onchange="window.toggleReminder(this.checked)" aria-label="Attiva il promemoria giornaliero"><span></span></label>
+        </div>
+        <p class="reminder-intro">Una notifica all’ora che scegli, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.</p>
+        <label class="reminder-hour"><span>Ora</span><select id="reminderHour" class="glass-input" onchange="window.setReminderHour(this.value)"><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label>
+        <p id="reminderStatus" class="reminder-status" aria-live="polite"></p>
+      </div>
+      <!-- AMMINISTRAZIONE: visibile solo agli amministratori (js/admin.js) -->
+      <div id="adminPanel" class="admin-panel hidden">
+        <h3 class="admin-title">🛠️ Amministrazione</h3>
+        <p class="admin-intro">Solo tu vedi questo pannello. Qui puoi dare una nuova password a chi l’ha dimenticata o eliminare un account.</p>
+        <div class="admin-tools">
+          <input type="search" id="adminSearch" class="glass-input admin-search" placeholder="Cerca un nickname" aria-label="Cerca un nickname" oninput="window.renderAdminUsers()">
+          <button type="button" class="admin-btn" onclick="window.refreshAdminPanel(true)" aria-label="Aggiorna l’elenco">🔄</button>
+        </div>
+        <p id="adminCount" class="admin-count"></p>
+        <div id="adminResult" class="admin-result hidden" aria-live="polite"></div>
+        <div id="adminUsers" class="admin-users"></div>
+      </div>
       <!-- BACKUP BUTTONS -->
       <div class="flex flex-wrap gap-3 mb-8 bg-white/50 p-4 rounded-2xl border border-white/60 justify-center">
         <button onclick="window.exportBackup()" class="bg-apple-blue text-white px-6 py-2.5 rounded-xl font-bold shadow-sm hover:bg-apple-bluedark transition">📥 Esporta Backup</button>
@@ -837,6 +859,8 @@
 <script src="js/dictation.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/account.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/reminders.js"></script>
 <script src="js/assistant.js"></script>
 <script src="js/speak.js"></script>
 <script src="js/navigation.js"></script>

@@ -88,10 +88,11 @@ SUPABASE = "https://qlluokwjzurydzdzwwcb.supabase.co"
 ME, OTHER = "00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"
 
 
-def mock_supabase(ctx):
+def mock_supabase(ctx, admin=False):
     import json as _json
     import time as _time
-    state = {"progress": None}
+    state = {"progress": None, "calls": []}
+    ctx.supabase_calls = state["calls"]   # per i controlli: chiamate alle funzioni (rpc) ricevute
 
     def handle(route):
         req, url = route.request, route.request.url
@@ -108,6 +109,17 @@ def mock_supabase(ctx):
                 return ok([{"snapshot": state["progress"]}] if state["progress"] else [])
             state["progress"] = _json.loads(req.post_data or "{}").get("snapshot")
             return route.fulfill(status=201, body="")
+        if "/rest/v1/rpc/" in url:
+            name = url.split("/rest/v1/rpc/")[1].split("?")[0]
+            state["calls"].append((name, _json.loads(req.post_data or "{}")))
+            if name == "is_admin":
+                return ok(admin)
+            if name == "admin_list_users":
+                return ok([{"nickname": "SmokeTest", "created_at": "2026-12-01T10:00:00Z", "last_sign_in_at": "2026-12-12T10:00:00Z", "last_sync": None, "quizzes": 3, "answers": 30, "is_admin": True},
+                           {"nickname": "AltroStudente", "created_at": "2026-12-02T10:00:00Z", "last_sign_in_at": None, "last_sync": None, "quizzes": 5, "answers": 60, "is_admin": False}])
+            if name == "push_public_key":
+                return ok("BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U")
+            return route.fulfill(status=204, body="")
         if "/rest/v1/leaderboard_stats" in url:
             return route.fulfill(status=201, body="")
         if "/rest/v1/leaderboard" in url:

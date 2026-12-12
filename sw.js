@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-8bf707f64e'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-bec21afa1a'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -28,6 +28,8 @@ const APP_SHELL = [
   './js/dictation.js',
   './js/sync.js',
   './js/account.js',
+  './js/admin.js',
+  './js/reminders.js',
   './js/assistant.js',
   './js/speak.js',
   './js/navigation.js',
@@ -100,4 +102,23 @@ self.addEventListener('fetch', (event) => {
       return cached || networkFetch;
     })
   );
+});
+
+// ─── Promemoria giornaliero (notifiche inviate dalla funzione Supabase send-reminders) ─────────────
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'Studio Cinese', {
+    body: d.body || '', icon: './icons/icon-192.png', badge: './icons/favicon-32.png',
+    tag: 'studio-cinese-promemoria', renotify: true, data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

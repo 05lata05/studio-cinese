@@ -228,6 +228,61 @@
   html.dark .ts-today, html.dark .ts-hit.ts-hit-on .ts-cal { stroke: #F5F5F7; }
   html.dark .ts-table th, html.dark .ts-table td { border-color: rgba(235,235,245,0.12); }
 
+  /* Promemoria giornaliero */
+  .reminder-panel { background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6); border-radius: 1.5rem; padding: 1.25rem; margin-bottom: 2rem; }
+  .reminder-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .reminder-title { font-weight: 700; font-size: 1.125rem; color: #1D1D1F; }
+  .reminder-intro, .reminder-status { font-size: 0.8rem; color: #6E6E73; line-height: 1.45; margin-top: 0.35rem; }
+  .reminder-hour { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: #1D1D1F; }
+  .reminder-hour select { padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 1rem; }
+  .reminder-hour select:disabled { opacity: 0.5; }
+  .reminder-switch { position: relative; width: 3.1rem; height: 1.9rem; flex-shrink: 0; }
+  .reminder-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .reminder-switch span { position: absolute; inset: 0; border-radius: 9999px; background: rgba(120,120,128,0.32); transition: background 0.2s; }
+  .reminder-switch span::after { content: ''; position: absolute; top: 0.15rem; left: 0.15rem; width: 1.6rem; height: 1.6rem; border-radius: 9999px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s; }
+  .reminder-switch input:checked + span { background: #34C759; }
+  .reminder-switch input:checked + span::after { transform: translateX(1.2rem); }
+  .reminder-switch input:disabled + span { opacity: 0.5; }
+  .reminder-switch input:focus-visible + span { outline: 2px solid #007AFF; outline-offset: 2px; }
+  html.dark .reminder-panel { background: rgba(44,44,46,0.6); border-color: rgba(255,255,255,0.08); }
+  html.dark .reminder-title, html.dark .reminder-hour { color: #F5F5F7; }
+  html.dark .reminder-intro, html.dark .reminder-status { color: #A1A1A6; }
+  html.dark .reminder-switch span { background: rgba(120,120,128,0.4); }
+  html.dark .reminder-switch input:checked + span { background: #30D158; }
+
+  /* Amministrazione */
+  .admin-panel { background: rgba(255,255,255,0.4); border: 1px solid rgba(255,149,0,0.45); border-radius: 1.5rem; padding: 1.25rem; margin-bottom: 2rem; }
+  .admin-panel.hidden { display: none; }
+  .admin-title { font-weight: 700; font-size: 1.125rem; color: #1D1D1F; }
+  .admin-intro, .admin-count, .admin-note, .admin-meta, .admin-empty { font-size: 0.8rem; color: #6E6E73; line-height: 1.45; }
+  .admin-intro { margin: 0.25rem 0 0.75rem; }
+  .admin-tools { display: flex; gap: 0.5rem; }
+  .admin-search { flex: 1; min-width: 0; padding: 0.6rem 0.8rem; border-radius: 0.75rem; font-size: 0.95rem; }
+  .admin-count { margin: 0.5rem 0.25rem; }
+  .admin-users { display: flex; flex-direction: column; gap: 0.5rem; max-height: 28rem; overflow-y: auto; }
+  .admin-row { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; border-radius: 1rem; background: rgba(255,255,255,0.7); border: 1px solid rgba(60,60,67,0.08); }
+  .admin-who { display: flex; flex-direction: column; min-width: 0; }
+  .admin-nick { font-weight: 700; color: #1D1D1F; overflow-wrap: anywhere; }
+  .admin-badge { font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 9999px; background: rgba(255,149,0,0.18); color: #A15C00; vertical-align: 1px; }
+  .admin-you { font-weight: 500; color: #0056b3; }
+  .admin-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .admin-btn { min-height: 2.4rem; padding: 0 0.8rem; border-radius: 0.7rem; font-weight: 600; font-size: 0.85rem; background: #fff; border: 1px solid #E5E7EB; color: #1D1D1F; }
+  .admin-btn-danger { color: #D70015; border-color: #FBC7CB; }
+  .admin-result { margin: 0.5rem 0; padding: 0.75rem; border-radius: 1rem; background: rgba(52,199,89,0.12); border: 1px solid rgba(52,199,89,0.4); color: #1D1D1F; font-size: 0.9rem; }
+  .admin-result.hidden { display: none; }
+  .admin-pw { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0; }
+  .admin-pw code { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; padding: 0.25rem 0.5rem; border-radius: 0.5rem; background: #fff; user-select: all; }
+  .admin-empty { text-align: center; padding: 1rem; }
+  html.dark .admin-panel { background: rgba(44,44,46,0.6); border-color: rgba(255,159,10,0.45); }
+  html.dark .admin-title, html.dark .admin-nick, html.dark .admin-result { color: #F5F5F7; }
+  html.dark .admin-intro, html.dark .admin-count, html.dark .admin-note, html.dark .admin-meta, html.dark .admin-empty { color: #A1A1A6; }
+  html.dark .admin-row { background: rgba(58,58,60,0.7); border-color: rgba(255,255,255,0.06); }
+  html.dark .admin-btn { background: #3A3A3C; border-color: rgba(255,255,255,0.12); color: #F5F5F7; }
+  html.dark .admin-btn-danger { color: #FF6961; border-color: rgba(255,105,97,0.4); }
+  html.dark .admin-badge { background: rgba(255,159,10,0.2); color: #FFB340; }
+  html.dark .admin-you { color: #64A8FF; }
+  html.dark .admin-pw code { background: #1C1C1E; color: #F5F5F7; }
+
   /* Pronuncia */
   .speak-intro { font-size: 0.9rem; color: #6E6E73; line-height: 1.45; margin-bottom: 1rem; }
   .speak-form { display: flex; flex-direction: column; gap: 0.75rem; }

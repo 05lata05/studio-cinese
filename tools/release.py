@@ -6,7 +6,7 @@ Uso:   python tools/release.py                    controlla e prepara, senza com
        python tools/release.py --no-test          salta il test da telefono (più veloce)
 
 Passaggi, in ordine (si ferma al primo problema):
-  1. contenuti Tongji: tongji_src/build.py (controlla e rigenera tongji_data.js / tongji_en.js)
+  1. contenuti dei corsi: tongji_src/build.py (tongji_data.js / tongji_en.js) e polimi_src/build.py (js/data-politecnico.js)
   2. traduzioni: tools/check_i18n.py
   3. test da telefono: tools/smoke_test.py
   4. versione della cache del service worker: calcolata dal contenuto dei file (cambia da sola)
@@ -122,12 +122,13 @@ def main():
     args = sys.argv[1:]
     msg = args[args.index("-m") + 1] if "-m" in args and args.index("-m") + 1 < len(args) else None
 
-    step(1, "Contenuti Tongji (build.py)")
-    code, out = run([PY, "build.py"], cwd=os.path.join(ROOT, "tongji_src"))
-    print("   " + (out.splitlines()[-1] if out else "ok"))
-    if code:
-        print(out)
-        stop("la build dei contenuti Tongji ha trovato errori (vedi sopra)")
+    step(1, "Contenuti dei corsi (tongji_src/build.py, polimi_src/build.py)")
+    for folder, name in (("tongji_src", "Tongji"), ("polimi_src", "Politecnico")):
+        code, out = run([PY, "build.py"], cwd=os.path.join(ROOT, folder))
+        print("   %s: %s" % (name, out.splitlines()[-1] if out else "ok"))
+        if code:
+            print(out)
+            stop("la build dei contenuti %s ha trovato errori (vedi sopra)" % name)
 
     step(2, "Traduzioni inglesi (check_i18n.py)")
     code, out = run([PY, os.path.join("tools", "check_i18n.py")])

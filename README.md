@@ -14,10 +14,10 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
 ## Struttura
 - `index.html` — la struttura della pagina (schermate, pulsanti, moduli); la copia `../studio_cinese_v4_1.html` è uguale ma senza i tag PWA
 - `js/` — il codice dell'app, diviso per area. Sono script normali caricati da `index.html` **in quest'ordine** e condividono le stesse variabili, quindi una funzione di un file è visibile negli altri. Il codice eseguito subito al caricamento può però usare solo ciò che sta nei file precedenti:
-  - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture)
+  - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture), **generato** da `polimi_src/build.py`
   - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
   - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
-  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI) · `speak.js` (pronuncia)
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI) · `speak.js` (pronuncia) · `stats-time.js` (statistiche nel tempo) · `admin.js` (pannello amministratore) · `reminders.js` (promemoria giornaliero)
   - `navigation.js` home a riquadri e schermate · `init.js` avvio
 - `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
@@ -25,7 +25,9 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
 - `i18n_en.js` — testi dell'interfaccia in inglese (italiano → inglese), usati quando la lingua è English
 - `tongji_src/` — sorgenti dei contenuti Tongji: `lessons_a.py` (lezioni 1-7), `lessons_b.py` (8-13), `lessons_c.py` (14-19), `lessons_d.py` (20-25), `extra_quiz.py` (esercizi aggiuntivi per lezione), `common.py` (personaggi, categorie, classificatori) e `build.py` (controlla e genera `tongji_data.js`)
 - `app.css` — stili Tailwind già compilati, **generato**: si rigenera con `python tools/build_css.py` (poi apri l'indirizzo che stampa) quando in `index.html` si usano classi nuove
-- `supabase/schema.sql` — tabelle, regole di accesso e funzioni del database Supabase usato da account e classifiche (già eseguito; serve solo per rifare il database da zero)
+- `supabase/schema.sql` — tabelle, regole di accesso e funzioni del database Supabase (account, classifiche, amministrazione, promemoria; già eseguito: serve per rifare il database da zero)
+- `supabase/functions/send-reminders/index.ts` — funzione Supabase che invia i promemoria giornalieri
+- `polimi_src/` — sorgenti dei contenuti Politecnico: `vocab.py` (vocaboli, una riga per parola), `exercises.py` (completamenti, frasi da riordinare, domande, dialoghi, letture) e `build.py` (controlla e genera `js/data-politecnico.js`)
 - `audio/` — audio registrato: `zh/*.mp3` (un file per testo, nome = hash del testo), `index.js` (elenco dei file, **generato**), `inventory.json` (testi da registrare con il pinyin del libro, **generato**)
 - `tools/` — `release.py`, che prepara ogni rilascio (vedi sotto); `smoke_test.py`, il test automatico "da telefono"; `build_css.py` e `gen_css.html`, che generano `app.css`; `check_i18n.py`, che controlla che ogni testo dell'interfaccia abbia la traduzione inglese
 - `manifest.json` — nome, icone, colori dell'app installata
@@ -42,6 +44,8 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 ## Funzioni di studio
 - **Ripasso di oggi** (ripetizione dilazionata): le parole sbagliate tornano subito, quelle giuste dopo 1, 3, 7, 14, 30, 60, 120 giorni, più 10 parole nuove al giorno. Lo aggiornano Memory, Mega-Quiz e dettato.
 - **Obiettivo giornaliero e serie di giorni** (🔥), comuni ai due corsi.
+- **Statistiche nel tempo** (in cima a Statistiche): risposte per settimana, percentuale di risposte giuste, calendario dei giorni di studio (con l'obiettivo raggiunto) e parole studiate, nelle ultime 12-16 settimane del corso attivo. Toccando una barra o un giorno compare il dettaglio; sotto c'è la tabella con i dati.
+- **Promemoria giornaliero** (Account e backup › 🔔): una notifica all'ora scelta, solo nei giorni in cui l'obiettivo non è ancora raggiunto (dice quante risposte mancano o quante parole sono da ripassare). Su iPhone funziona solo con l'app installata nella schermata Home (iOS 16.4+); su Android e computer anche dal browser. Uscendo dall'account il dispositivo smette di riceverli.
 - **Ripeti gli errori** del Mega-Quiz: una domanda sparisce dall'elenco quando la indovini.
 - **Pinyin anche nelle risposte**: nel Mega-Quiz "💡 Mostra Pinyin" mostra il pinyin della domanda e, sotto, quello di ogni risposta o pezzo da riordinare. Per frasi e parole del corso si usa il pinyin del libro; per il resto la libreria pinyin-pro (versione fissata nel `<head>`), corretta da alcune regole per i casi tipici (了, 地/得, 一/不, verbi ripetuti, tono neutro).
 - **Meno domande ripetute**: l'app ricorda in quale quiz è uscita ogni domanda e nei quiz successivi propone prima quelle mai viste o viste da più tempo (sincronizzato tra i dispositivi).
@@ -61,7 +65,7 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **App in italiano o in inglese** (scelta nella schermata di accesso o con il pulsante IT/EN in alto; al primo avvio segue la lingua del browser): in inglese sono tradotti interfaccia, significati dei vocaboli, spiegazioni, esercizi e tutti i contenuti del corso Tongji, quindi l'app è usabile anche da chi non parla italiano.
 - **Sincronizzazione con Gist** (facoltativa, in più rispetto all'account) tramite un Gist segreto di GitHub (Account e backup › ☁️): serve un token fine-grained con il solo permesso "Gists: Read and write", salvato solo sul dispositivo.
 
-Per modificare i contenuti Tongji: cambia i file in `tongji_src/`, poi esegui `python build.py` dentro quella cartella (con `PYTHONIOENCODING=utf-8` su Windows). Se qualcosa non torna (frasi da riordinare che non ricompongono la frase, opzioni doppie, vocaboli ripetuti…) la build si ferma e indica l'errore.
+Per modificare i contenuti: cambia i file in `tongji_src/` (corso Tongji) o in `polimi_src/` (corso Politecnico), poi esegui `python build.py` dentro quella cartella (con `PYTHONIOENCODING=utf-8` su Windows; `release.py` lo fa comunque per entrambi). Se qualcosa non torna (frasi da riordinare che non ricompongono la frase, opzioni doppie o risposta giusta fuori dalle opzioni, vocaboli ripetuti, campi vuoti, **pinyin con un numero di sillabe diverso dai caratteri**…) la build si ferma e indica l'errore. Nel Politecnico una parola che torna in un'altra lezione è solo un avviso. Se cambi dei testi, rigenera anche l'audio (vedi «Audio registrato: come rigenerarlo»).
 
 Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduzione` in `tongji_src/en_*.tsv` (il codice sono i primi 8 caratteri dello SHA-1 del testo italiano). Se aggiungi o cambi un testo, la build si ferma e scrive in `tongji_src/en_todo.tsv` le righe da tradurre: completa la traduzione, spostala in uno dei file `en_*.tsv` e rilancia la build (controlla anche che i caratteri cinesi nella traduzione siano gli stessi dell'originale). I testi dell'interfaccia stanno in `i18n_en.js`: ogni testo passato a `t('…')` in `index.html` deve avere lì la sua traduzione, con gli stessi segnaposto (`{n}`, `{name}`…); `python tools/check_i18n.py` segnala quelli mancanti.
 
@@ -71,13 +75,9 @@ Traduzione inglese: ogni testo italiano del corso ha una riga `codice<TAB>traduz
 - **Profili di prima degli account**: al primo accesso l'app propone di portare nell'account i profili già salvati sul dispositivo. I progressi vengono uniti, non sostituiti, e i dati locali restano comunque sul dispositivo.
 - **Classifiche** (riquadro 🏆), per corso: questa settimana (quiz completati, risposte giuste, percentuale di risposte giuste dopo almeno 50 risposte) e da sempre (parole imparate, giorni di fila, lezione raggiunta nel corso Tongji). Tutti gli utenti compaiono; l'app lo dice quando si crea l'account.
 - **Sicurezza**: nell'app c'è solo la chiave *pubblica* di Supabase, che è fatta per stare nel codice. Le regole del database (RLS) fanno sì che ognuno legga e scriva solo i propri progressi e i propri numeri in classifica; degli altri si vedono solo nickname e numeri. La chiave segreta (`sb_secret_…`) **non va mai messa nel repository**: `release.py` si ferma se la trova. I numeri delle classifiche sono calcolati dall'app, quindi un utente esperto potrebbe falsificare i propri.
-- **Password dimenticata**: non ci sono email, la reimposta l'amministratore. In Supabase › SQL Editor:
-  ```sql
-  update auth.users set encrypted_password = extensions.crypt('NUOVA_PASSWORD', extensions.gen_salt('bf'))
-  where email = 'nickname_in_minuscolo@users.studio-cinese.app';
-  ```
-  poi si comunica la nuova password all'utente, che può accedere subito. L'email `…@users.studio-cinese.app` è finta: serve solo a Supabase.
-- **Eliminare un account**: l'utente può farlo da "Account e backup" › "Elimina account" (cancella anche progressi e posizione in classifica), oppure l'amministratore da Supabase › Authentication › Users.
+- **Pannello dell'amministratore** (Account e backup › 🛠️ Amministrazione, visibile solo agli amministratori): elenco degli iscritti (iscrizione, ultimo accesso, quiz e risposte), ricerca per nickname, **🔑 Nuova password** per chi l'ha dimenticata (l'app ne genera una facile da dettare, es. `fumi-pola-4261`, la mostra una volta sola e scollega l'utente da tutti i dispositivi) e **🗑️ Elimina** (bisogna riscrivere il nickname per confermare). Il database controlla ogni richiesta (funzioni `admin_*` in `supabase/schema.sql`), quindi il pannello non dà permessi a nessun altro. Per nominare un amministratore, in Supabase › SQL Editor: `insert into public.admins (user_id) select id from public.profiles where nickname = 'NICKNAME';`
+- **Eliminare un account**: l'utente può farlo da "Account e backup" › "Elimina account" (cancella anche progressi e posizione in classifica), oppure l'amministratore dal pannello. L'email `…@users.studio-cinese.app` che si vede in Supabase › Authentication è finta: serve solo a Supabase.
+- **Promemoria (lato Supabase)**: la funzione `send-reminders` (Edge Function, senza verifica JWT) viene chiamata ogni 15 minuti da `pg_cron`; manda al massimo una notifica al giorno per dispositivo, quindi chiamarla in più non fa danni. Le chiavi per firmare le notifiche (VAPID) le genera lei la prima volta e restano nella tabella privata `push_config`.
 - In Supabase › Authentication › Sign In / Providers l'opzione **"Confirm email" deve restare spenta**, altrimenti nessuno riesce a registrarsi.
 
 ## Statistiche d'uso (solo per l'amministratore)
