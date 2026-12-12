@@ -566,6 +566,7 @@ if ('speechSynthesis' in window) {
 // Avvisa (una volta, finché non lo chiudi) se il dispositivo non ha una voce cinese
 function checkChineseVoice(final) {
   if (lsGet('studioCinese_voiceWarnDismissed')) return;
+  if (window.AUDIO_IDS) return; // c'è l'audio registrato: l'avviso compare solo se serve davvero la voce del dispositivo
   const box = $id('voiceWarning'); if (!box) return;
   if (!('speechSynthesis' in window)) { show(box); return; }
   const voices = window.speechSynthesis.getVoices();
@@ -600,10 +601,47 @@ function useMediaPlayback(ms) {
 }
 window.useMediaPlayback = useMediaPlayback;
 
+// ─── Audio registrato ────────────────────────────────────────────────────────
+// Per i testi del corso (vocaboli, frasi, dialoghi, letture, domande) c'è un file MP3 in audio/zh/, generato una volta
+// da tools/gen_audio.py con una voce cinese e il pinyin del libro: stessa pronuncia su ogni telefono, e un file audio
+// normale suona anche con il tasto silenzioso. Nome del file = hash FNV-1a del testo senza spazi (come in gen_audio.py).
+// I testi senza file (frasi create dall'AI, vocaboli aggiunti da te) usano la voce del dispositivo.
+const audioHash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+function recordedAudioId(text) {
+  if (!window.AUDIO_IDS) return null;
+  const variants = [sayText(text), sayText(String(text).replace(/……/g, ''))].map(v => v.replace(/\s+/g, ''));
+  for (const v of variants) { const h = audioHash(v); if (window.AUDIO_IDS.has(h)) return h.toString(16).padStart(8, '0'); }
+  return null;
+}
+window.hasRecordedAudio = text => !!recordedAudioId(text);
+let audioPlayer = null;
+function playRecorded(text) {
+  const id = recordedAudioId(text);
+  if (!id) return false;
+  try {
+    if (!audioPlayer) { audioPlayer = new Audio(); audioPlayer.setAttribute('playsinline', ''); audioPlayer.preload = 'auto'; }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audioPlayer.pause();
+    audioPlayer.src = 'audio/zh/' + id + '.mp3';
+    audioPlayer.preservesPitch = true; audioPlayer.webkitPreservesPitch = true; // più lento senza voce "grave"
+    audioPlayer.playbackRate = Math.min(2, Math.max(0.5, window.audioRate || 0.85));
+    const p = audioPlayer.play();
+    // file non disponibile (es. senza rete e mai ascoltato prima): uso la voce del dispositivo
+    if (p && p.catch) p.catch(e => { if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') speakWithDevice(text); });
+    return true;
+  } catch (e) { return false; }
+}
+
 window.playAudio = function(text) {
     if(!text) return;
+    if (playRecorded(text)) return;
+    speakWithDevice(text);
+};
+
+function speakWithDevice(text) {
     if (!('speechSynthesis' in window)) { window.showToast("Audio non supportato dal browser.", "error"); return; }
     try {
+        if (audioPlayer) audioPlayer.pause();
         // subito, dentro il tocco dell'utente (iOS permette di avviare l'audio solo lì); durata stimata della frase + margine
         useMediaPlayback(2500 + String(text).length * 450 / (window.audioRate || 0.85));
         window.speechSynthesis.cancel(); // Blocca eventuali audio in riproduzione
@@ -629,6 +667,7 @@ window.playAudio = function(text) {
 // Aggiorna la velocità audio globale e tiene sincronizzati tutti gli slider presenti in pagina
 window.setAudioRate = function (rate) {
   window.audioRate = rate;
+  if (audioPlayer) audioPlayer.playbackRate = Math.min(2, Math.max(0.5, rate));
   const label = rate.toFixed(2) + 'x';
   ['audioSpeedSlider', 'fcSpeedSlider'].forEach(id => { const el = $id(id); if (el) el.value = rate; });
   ['audioSpeedLabel', 'fcSpeedLabel'].forEach(id => { const el = $id(id); if (el) el.innerText = label; });

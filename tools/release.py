@@ -26,8 +26,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARENT = os.path.dirname(ROOT)
 PY = sys.executable
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
-LOCAL_COPY_FILES = ["tongji_data.js", "tongji_en.js", "i18n_en.js", "app.css"]
-LOCAL_COPY_DIRS = ["js", "css"]  # copiate per intero (i file tolti qui vengono tolti anche nella copia)
+LOCAL_COPY_FILES = ["tongji_data.js", "tongji_en.js", "i18n_en.js", "app.css", "audio/index.js"]
+LOCAL_COPY_DIRS = ["js", "css", "audio/zh"]  # copiate per intero (i file tolti qui vengono tolti anche nella copia)
 SECRET_PATTERNS = [r"gsk_[A-Za-z0-9]{20,}", r"ghp_[A-Za-z0-9]{20,}", r"github_pat_[A-Za-z0-9_]{20,}",
                    r"sb_secret_[A-Za-z0-9_-]{10,}",  # chiave segreta di Supabase (mai nell'app)
                    r"sk-[A-Za-z0-9]{20,}", r"AIza[0-9A-Za-z_\-]{30,}", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"]
@@ -92,6 +92,7 @@ def sync_local_copy():
         stop("in index.html non trovo il blocco dei tag PWA o la registrazione del service worker")
     write(os.path.join(PARENT, "studio_cinese_v4_1.html"), src.replace(head, "").replace(sw, ""))
     for f in LOCAL_COPY_FILES:
+        os.makedirs(os.path.dirname(os.path.join(PARENT, f)), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(PARENT, f))
     for d in LOCAL_COPY_DIRS:
         src_dir, dst_dir = os.path.join(ROOT, d), os.path.join(PARENT, d)

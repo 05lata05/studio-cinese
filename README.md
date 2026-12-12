@@ -17,7 +17,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
   - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture)
   - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
   - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
-  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI)
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI) · `speak.js` (pronuncia)
   - `navigation.js` home a riquadri e schermate · `init.js` avvio
 - `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
@@ -26,6 +26,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
 - `tongji_src/` — sorgenti dei contenuti Tongji: `lessons_a.py` (lezioni 1-7), `lessons_b.py` (8-13), `lessons_c.py` (14-19), `lessons_d.py` (20-25), `extra_quiz.py` (esercizi aggiuntivi per lezione), `common.py` (personaggi, categorie, classificatori) e `build.py` (controlla e genera `tongji_data.js`)
 - `app.css` — stili Tailwind già compilati, **generato**: si rigenera con `python tools/build_css.py` (poi apri l'indirizzo che stampa) quando in `index.html` si usano classi nuove
 - `supabase/schema.sql` — tabelle, regole di accesso e funzioni del database Supabase usato da account e classifiche (già eseguito; serve solo per rifare il database da zero)
+- `audio/` — audio registrato: `zh/*.mp3` (un file per testo, nome = hash del testo), `index.js` (elenco dei file, **generato**), `inventory.json` (testi da registrare con il pinyin del libro, **generato**)
 - `tools/` — `release.py`, che prepara ogni rilascio (vedi sotto); `smoke_test.py`, il test automatico "da telefono"; `build_css.py` e `gen_css.html`, che generano `app.css`; `check_i18n.py`, che controlla che ogni testo dell'interfaccia abbia la traduzione inglese
 - `manifest.json` — nome, icone, colori dell'app installata
 - `sw.js` — service worker (funzionamento offline + aggiornamenti in background)
@@ -47,6 +48,8 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **Esercizi generati per ogni lezione Tongji**, oltre a quelli scritti a mano: significato delle frasi di dialoghi e grammatica (cinese ⇄ traduzione) e caratteri mancanti nelle parole.
 - **Dettato (听写)** nel Laboratorio Tratti: a mano (controllo dei tratti, serve la connessione la prima volta) o con la tastiera cinese.
 - **Assistente AI** (sezione AI Tutor › 💬 Assistente): una chat che vede l'account del corso attivo (statistiche, ultimi quiz, parole sapute / da ripassare / mai viste, parole dimenticate più spesso, argomenti deboli, errori da rifare, lezione attuale e grammatica studiata). Su richiesta prepara quiz a scelta multipla (si fanno nel Mega-Quiz) e ripassi con le flashcard, aggiunge vocaboli personali, segna parole come sapute o da ripassare, cambia obiettivo giornaliero e lezione attuale. Ogni modifica ai dati parte solo dopo "Conferma"; l'app controlla le proposte dell'AI e scarta quelle non valide; l'assistente non può cancellare nulla. Usa lo stesso servizio e la stessa chiave dell'AI Tutor (con Groq il modello `llama-3.3-70b-versatile`, e se non è disponibile quello normale). Ogni messaggio invia circa 2-3 mila token di dati di studio (mai la password); la chat resta solo sul dispositivo.
+- **Audio registrato**: vocaboli, frasi, battute dei dialoghi, letture e domande dei due corsi hanno un file MP3 generato una volta per tutte con una voce cinese (Kokoro v1.1-zh, licenza Apache 2.0), uguale su ogni telefono. Suona anche con il tasto silenzioso dell'iPhone e la velocità si regola con il cursore. Per la pronuncia si usa il pinyin del libro (anche per i caratteri con più letture, es. 还 huán / hái, 得 děi / de); la voce aggiunge da sola i cambi di tono del parlato (你好 ní hǎo, 一起 yìqǐ). I testi senza file (frasi dell'AI, vocaboli aggiunti da te) usano la voce del dispositivo. I file si scaricano quando li ascolti e poi restano disponibili anche offline.
+- **Pronuncia** (riquadro 🎤): leggi ad alta voce parole, frasi brevi o le parole da ripassare (per il Tongji scegli le lezioni). Il riconoscimento vocale del browser trascrive quello che ha capito e l'app confronta il pinyin sillaba per sillaba: verde = giusta, arancione = tono diverso (con il tono che hai detto), rosso = sillaba diversa o mancante. Caratteri diversi con lo stesso suono contano come giusti. Ogni sessione va nello storico (conta per obiettivo, statistiche e classifiche). Serve la connessione; il riconoscimento è di Google (Chrome) o Apple (Safari), che ricevono l'audio. È "indulgente" con le parole comuni e meno preciso con le sillabe isolate.
 - **AI Tutor collegato al corso**: frasi ed "esercizi su misura" con il solo vocabolario studiato.
 - **Servizio AI a scelta** (sezione AI Tutor):
   - **Groq**: chiave gratuita, funziona da qualsiasi rete;
@@ -113,6 +116,14 @@ The app runs at **https://05lata05.github.io/studio-cinese/** and is fully avail
 - **Firefox** cannot install web apps: use it as a normal website.
 
 Once installed, the app has its own icon (Start menu, Applications folder / Dock), opens in its own window and also works offline after the first launch. To remove it, open the app and choose "Uninstall" from its window menu (Chrome/Edge), or remove it from the Dock and the Applications folder (Mac). On first launch create an account (nickname + password): progress is saved to the account, so on another device you just sign in with the same nickname. The 🏆 Leaderboards tile compares your stats with other students'.
+
+## Audio registrato: come rigenerarlo
+Serve solo quando cambiano i testi dei corsi (il test da telefono si ferma se un vocabolo non ha il suo audio).
+1. **Testi da registrare**: `python tools/audio_inventory.py` apre l'app (come il test) e scrive `audio/inventory.json` con tutti i testi ascoltabili e il pinyin del libro.
+2. **Audio**: `..\tts-tools\.venv\Scripts\python tools/gen_audio.py` registra solo i testi nuovi, cancella i file non più usati e aggiorna `audio/index.js` (tutto da capo: circa 30 minuti sul PC).
+   - L'ambiente della voce sta **fuori dal repository**, in `progetto app/tts-tools/`: `.venv` con `kokoro-onnx`, `misaki[zh]`, `soundfile`, e in `models/` i file `kokoro-v1.1-zh.onnx`, `voices-v1.1-zh.bin` (release `model-files-v1.1` di github.com/thewh1teagle/kokoro-onnx) e `config.json` (huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). Per rifarlo: `python -m venv .venv`, `.venv\Scripts\pip install kokoro-onnx "misaki[zh]" soundfile`, poi scarica i tre file.
+   - `--voice zf_001` sceglie la voce (cancella prima `audio/zh/` per cambiarla a tutti i file); `--report` dice solo quanti testi hanno il pinyin del libro.
+3. Poi il solito `python tools/release.py -m "…"`.
 
 ## Aggiornare l'app in futuro
 Dopo ogni modifica basta un comando, dentro la cartella `pwa`:

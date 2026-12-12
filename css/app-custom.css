@@ -164,6 +164,69 @@
   html.dark .rank-pos, html.dark .rank-name, html.dark .rank-val { color: #F5F5F7; }
   html.dark .rank-you { color: #64A8FF; }
 
+  /* Pronuncia */
+  .speak-intro { font-size: 0.9rem; color: #6E6E73; line-height: 1.45; margin-bottom: 1rem; }
+  .speak-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .speak-field { display: flex; flex-direction: column; gap: 0.3rem; }
+  .speak-field.hidden { display: none; }
+  .speak-field > span { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #6E6E73; padding-left: 0.25rem; }
+  .speak-field select { width: 100%; padding: 0.75rem; border-radius: 0.75rem; font-size: 1rem; }
+  .speak-range { display: flex; align-items: center; gap: 0.5rem; }
+  .speak-range select { flex: 1; min-width: 0; }
+  .speak-btn { min-height: 2.75rem; padding: 0 1.1rem; border-radius: 0.9rem; font-weight: 700; font-size: 0.95rem;
+    background: rgba(255,255,255,0.85); border: 1px solid #E5E7EB; color: #1D1D1F; }
+  .speak-btn-primary { background: #007AFF; border-color: #007AFF; color: #fff; }
+  .speak-btn-small { min-height: 2.4rem; font-size: 0.85rem; padding: 0 0.9rem; }
+  .speak-start, .speak-next { width: 100%; margin-top: 1rem; }
+  .speak-note { font-size: 0.78rem; color: #6E6E73; line-height: 1.45; margin-top: 0.75rem; }
+  .speak-note.speak-warn { color: #B25000; font-weight: 600; }
+  .speak-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .speak-count { font-weight: 700; font-variant-numeric: tabular-nums; color: #1D1D1F; }
+  .speak-card { text-align: center; padding: 1.25rem 1rem; border-radius: 1.25rem; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.9); }
+  .speak-zh { font-size: 3rem; font-weight: 700; line-height: 1.2; color: #1D1D1F; overflow-wrap: anywhere; }
+  .speak-zh.speak-zh-long { font-size: 1.6rem; line-height: 1.45; }
+  .speak-py { font-size: 1.05rem; font-weight: 600; color: #007AFF; margin-top: 0.35rem; }
+  .speak-mean { font-size: 0.9rem; color: #6E6E73; margin-top: 0.25rem; }
+  .speak-card-btns { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
+  .speak-mic { display: block; width: 5rem; height: 5rem; margin: 1.25rem auto 0.5rem; border-radius: 9999px; font-size: 2.2rem;
+    background: #007AFF; color: #fff; box-shadow: 0 6px 18px rgba(0,122,255,0.35); transition: transform 0.15s; }
+  .speak-mic.speak-mic-on { background: #FF3B30; box-shadow: 0 0 0 0 rgba(255,59,48,0.5); animation: speak-pulse 1.2s infinite; }
+  @keyframes speak-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,48,0.5); } 70% { box-shadow: 0 0 0 18px rgba(255,59,48,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,48,0); } }
+  .speak-hint { text-align: center; font-size: 0.85rem; color: #6E6E73; min-height: 1.2rem; }
+  .speak-verdict { margin-top: 1rem; padding: 0.65rem 0.9rem; border-radius: 0.9rem; font-weight: 700; font-size: 0.95rem; }
+  .speak-verdict.speak-good { background: rgba(52,199,89,0.14); color: #1E7B34; }
+  .speak-verdict.speak-bad { background: rgba(255,149,0,0.14); color: #A15C00; }
+  .speak-score { font-size: 1.2rem; margin-right: 0.35rem; }
+  .speak-cells { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; justify-content: center; }
+  .speak-cell { display: flex; flex-direction: column; align-items: center; min-width: 3.1rem; padding: 0.4rem 0.45rem; border-radius: 0.75rem; border: 2px solid transparent; }
+  .speak-cell-zh { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+  .speak-cell-py { font-size: 0.8rem; font-weight: 600; }
+  .speak-cell-note { font-size: 0.7rem; margin-top: 0.15rem; text-align: center; }
+  .speak-cell.speak-ok { background: rgba(52,199,89,0.12); border-color: rgba(52,199,89,0.5); color: #1E7B34; }
+  .speak-cell.speak-tone { background: rgba(255,149,0,0.12); border-color: rgba(255,149,0,0.6); color: #A15C00; }
+  .speak-cell.speak-wrong, .speak-cell.speak-miss { background: rgba(255,59,48,0.1); border-color: rgba(255,59,48,0.5); color: #C4161C; }
+  .speak-heard { font-size: 0.85rem; color: #6E6E73; margin-top: 0.75rem; text-align: center; }
+  .speak-heard-py { color: #8E8E93; }
+  .speak-legend { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 0.6rem; font-size: 0.72rem; color: #6E6E73; margin-top: 0.5rem; }
+  .speak-dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 9999px; margin-right: 0.2rem; vertical-align: -1px; }
+  .speak-dot.speak-ok { background: #34C759; } .speak-dot.speak-tone { background: #FF9500; } .speak-dot.speak-wrong { background: #FF3B30; }
+  .speak-end { text-align: center; padding: 1rem 0.5rem; }
+  .speak-end-score { font-size: 1.3rem; font-weight: 800; color: #1D1D1F; }
+  .speak-end-avg { color: #6E6E73; margin-top: 0.25rem; }
+  .speak-end-hard { margin-top: 0.75rem; font-size: 0.95rem; color: #1D1D1F; }
+  .speak-end-btns { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+  html.dark .speak-card { background: rgba(44,44,46,0.7); border-color: rgba(255,255,255,0.08); }
+  html.dark .speak-zh, html.dark .speak-count, html.dark .speak-end-score, html.dark .speak-end-hard { color: #F5F5F7; }
+  html.dark .speak-py { color: #64A8FF; }
+  html.dark .speak-intro, html.dark .speak-mean, html.dark .speak-note, html.dark .speak-hint, html.dark .speak-heard, html.dark .speak-legend,
+  html.dark .speak-field > span, html.dark .speak-end-avg { color: #A1A1A6; }
+  html.dark .speak-note.speak-warn { color: #FFB340; }
+  html.dark .speak-btn { background: #3A3A3C; border-color: rgba(255,255,255,0.12); color: #F5F5F7; }
+  html.dark .speak-btn-primary { background: #0A84FF; border-color: #0A84FF; color: #fff; }
+  html.dark .speak-verdict.speak-good { color: #5DD879; } html.dark .speak-verdict.speak-bad { color: #FFB340; }
+  html.dark .speak-cell.speak-ok { color: #5DD879; } html.dark .speak-cell.speak-tone { color: #FFB340; }
+  html.dark .speak-cell.speak-wrong, html.dark .speak-cell.speak-miss { color: #FF6961; }
+
   /* Assistente AI (chat) */
   .assist-panel { padding: 1.25rem 1rem 1.5rem; max-width: 42rem; margin: 0 auto; }
   .assist-intro { font-size: 0.85rem; color: #6E6E73; text-align: center; line-height: 1.45; margin-bottom: 0.9rem; }

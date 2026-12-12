@@ -265,6 +265,50 @@
     </div>
   </section>
 
+  <!-- PRONUNCIA (js/speak.js) -->
+  <section class="glass-panel rounded-3xl overflow-hidden">
+    <div onclick="window.toggleSection('sec-speak', 'icon-speak')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">🎤</span> Pronuncia</h2>
+      <span id="icon-speak" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
+    </div>
+    <div id="sec-speak" class="p-6 hidden">
+      <div id="speakSetup">
+        <p class="speak-intro">Leggi ad alta voce la parola o la frase: il telefono trascrive quello che ha capito e l’app confronta il pinyin con quello giusto, sillaba per sillaba e tono per tono.</p>
+        <div class="speak-form">
+          <label class="speak-field"><span>Cosa vuoi esercitare</span>
+            <select id="speakType" class="glass-input">
+              <option value="words">Parole</option>
+              <option value="sentences">Frasi brevi</option>
+              <option value="review">Parole da ripassare</option>
+            </select></label>
+          <div id="speakRangeRow" class="speak-field"><span>Lezioni</span>
+            <div class="speak-range"><select id="speakFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('speakTo').dataset.set = '1'"></select><span>→</span><select id="speakTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'"></select></div></div>
+          <label class="speak-field"><span>Quante</span>
+            <select id="speakAmount" class="glass-input"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>
+        </div>
+        <button type="button" onclick="window.startSpeak()" class="speak-btn speak-btn-primary speak-start">🎤 Inizia</button>
+        <p id="speakSupport" class="speak-note"></p>
+      </div>
+      <div id="speakPlay" class="hidden">
+        <div class="speak-top"><span id="speakCount" class="speak-count"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endSpeak(false)">Termina</button></div>
+        <div class="speak-card">
+          <p id="speakZh" class="speak-zh" lang="zh-CN"></p>
+          <p id="speakPy" class="speak-py"></p>
+          <p id="speakMean" class="speak-mean"></p>
+          <div class="speak-card-btns">
+            <button type="button" class="speak-btn speak-btn-small" onclick="window.speakListen()">🔊 Ascolta</button>
+            <button type="button" class="speak-btn speak-btn-small" onclick="window.toggleSpeakPy()">Pinyin sì/no</button>
+          </div>
+        </div>
+        <button type="button" id="speakMic" class="speak-mic" onclick="window.speakMic()" aria-label="Microfono: parla" aria-pressed="false">🎤</button>
+        <p id="speakHint" class="speak-hint" aria-live="polite"></p>
+        <div id="speakResult" aria-live="polite"></div>
+        <button type="button" id="speakNextBtn" class="speak-btn speak-btn-primary speak-next" onclick="window.speakNext()">Avanti →</button>
+      </div>
+      <div id="speakEnd" class="speak-end hidden"></div>
+    </div>
+  </section>
+
   <!-- CLASSIFICHE -->
   <section class="glass-panel rounded-3xl overflow-hidden">
     <div onclick="window.toggleSection('sec-ranking', 'icon-ranking')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
@@ -774,6 +818,7 @@
 <script src="i18n_en.js"></script>
 
 <!-- ================= JAVASCRIPT GLOBALE ================= -->
+<script src="audio/index.js"></script>
 <script src="js/state.js"></script>
 <script src="js/data-politecnico.js"></script>
 <script src="js/core.js"></script>
@@ -789,6 +834,7 @@
 <script src="js/sync.js"></script>
 <script src="js/account.js"></script>
 <script src="js/assistant.js"></script>
+<script src="js/speak.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/init.js"></script>

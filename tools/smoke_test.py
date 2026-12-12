@@ -318,6 +318,49 @@ def check_assistant(browser, base, rep):
     ctx.close()
 
 
+def check_speech(browser, base, rep):
+    """Pronuncia (con un riconoscimento vocale simulato) e audio registrato dei testi del corso."""
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    ctx.add_init_script("""window.__heard = [];
+      class FakeRec { start() { const t = window.__heard.shift(); setTimeout(() => {
+        if (t !== undefined) this.onresult && this.onresult({ results: [[{ transcript: t }]] });
+        this.onend && this.onend(); }, 100); } stop() {} abort() {} }
+      window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = FakeRec;""")
+    ctx.set_default_timeout(10000)
+    page = ctx.new_page()
+    page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    page.wait_for_function("() => !!window.pinyinPro", timeout=30000)
+    # Audio registrato: ogni vocabolo del corso deve avere il suo file, e 🔊 deve usarlo
+    missing = page.evaluate("() => window.AUDIO_IDS ? window.getCombinedVocab().filter(v => !window.hasRecordedAudio(v.zh)).map(v => v.zh) : ['(audio/index.js assente)']")
+    rep.check(not missing, "audio", f"vocaboli senza audio registrato ({len(missing)}): {' '.join(missing[:10])} — esegui tools/audio_inventory.py e tools/gen_audio.py")
+    page.evaluate("() => window.playAudio(window.getCombinedVocab()[0].zh)")
+    src = page.evaluate("() => (typeof audioPlayer !== 'undefined' && audioPlayer) ? audioPlayer.src : ''")
+    rep.check("/audio/zh/" in src, "audio", "🔊 non usa l'audio registrato")
+    if "/audio/zh/" in src:
+        status = page.evaluate("u => fetch(u).then(r => r.status)", src)
+        rep.check(status == 200, "audio", f"il file audio {src} non esiste ({status})")
+    # Pronuncia
+    page.evaluate("() => window.showView('sec-speak')")
+    page.select_option("#speakType", "sentences")
+    page.click("#speakSetup .speak-start")
+    page.wait_for_timeout(200)
+    zh = page.inner_text("#speakZh")
+    page.evaluate("t => window.__heard.push(t)", zh)
+    page.click("#speakMic")
+    page.wait_for_selector(".speak-verdict")
+    rep.check("100%" in page.inner_text(".speak-verdict"), "pronuncia", f"una frase letta giusta non ha 100%: {page.inner_text('.speak-verdict')}")
+    page.evaluate("t => window.__heard.push(t.slice(0, Math.max(1, t.length - 3)))", zh)
+    page.click("#speakMic")
+    page.wait_for_timeout(500)
+    rep.check(page.evaluate("() => document.querySelectorAll('.speak-miss, .speak-wrong, .speak-tone').length") > 0, "pronuncia", "una frase letta a metà non mostra le sillabe mancanti")
+    over = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+    rep.check(over <= 0, "pronuncia", f"la schermata esce dai bordi di {over}px")
+    ctx.close()
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -348,6 +391,10 @@ def main():
                 except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
                     rep.fails.append(f"[{where}] il test si è interrotto: {str(e).splitlines()[0]}")
                 ctx.close()
+        try:
+            check_speech(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[pronuncia/audio] il test si è interrotto: {str(e).splitlines()[0]}")
         try:
             check_assistant(browser, base, rep)
         except Exception as e:

@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-efb71d229d'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-de8e79f249'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './tongji_data.js',
   './tongji_en.js',
   './i18n_en.js',
+  './audio/index.js',
   './app.css',
   './js/state.js',
   './js/data-politecnico.js',
@@ -27,6 +28,7 @@ const APP_SHELL = [
   './js/sync.js',
   './js/account.js',
   './js/assistant.js',
+  './js/speak.js',
   './js/navigation.js',
   './js/analytics.js',
   './js/init.js',
@@ -50,14 +52,38 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== AUDIO_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+// Audio registrato (audio/zh/*.mp3): cache a parte che resta tra una versione e l'altra (il nome del file è l'hash
+// del testo; se un giorno cambia la voce, basta cambiare AUDIO_CACHE). Safari chiede l'audio a pezzi (Range):
+// scarico il file intero una volta, lo tengo in cache e rispondo con il pezzo richiesto (206), anche offline.
+const AUDIO_CACHE = 'studio-cinese-audio-1';
+async function audioResponse(request) {
+  const cache = await caches.open(AUDIO_CACHE);
+  let full = await cache.match(request.url);
+  if (!full) {
+    try { full = await fetch(request.url, { cache: 'no-cache' }); } catch (e) { return Response.error(); }
+    if (full.status !== 200) return full;
+    await cache.put(request.url, full.clone());
+  }
+  const range = request.headers.get('range');
+  if (!range) return full;
+  const buf = await full.arrayBuffer(), size = buf.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const start = m[1] ? parseInt(m[1], 10) : 0, end = Math.min(m[2] ? parseInt(m[2], 10) : size - 1, size - 1);
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (new URL(event.request.url).hostname.endsWith('goatcounter.com')) return; // statistiche: mai in cache
+  const url = new URL(event.request.url);
+  if (url.hostname.endsWith('goatcounter.com')) return; // statistiche: mai in cache
+  if (url.origin === self.location.origin && url.pathname.includes('/audio/zh/')) { event.respondWith(audioResponse(event.request)); return; }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
