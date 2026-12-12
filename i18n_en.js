@@ -594,5 +594,9 @@ window.I18N_EN = {
   "Messaggio per l’assistente": "Message for the assistant",
   "Invia": "Send",
   "Le domande e i dati di studio (non la password) vengono inviati al servizio AI scelto sopra. La chat resta su questo dispositivo.": "Your questions and study data (never the password) are sent to the AI service chosen above. The chat stays on this device.",
-  "Nuova chat": "New chat"
+  "Nuova chat": "New chat",
+  "Modello scelto: {m}": "Model selected: {m}",
+  "{n} modelli disponibili: tocca quello che vuoi usare.": "{n} models available: tap the one you want to use.",
+  "Modelli indicati nella guida di Tongji:": "Models listed in the Tongji guide:",
+  "Elenco non scaricato: questi sono i modelli indicati nella guida di Tongji.": "List not downloaded: these are the models listed in the Tongji guide."
 };

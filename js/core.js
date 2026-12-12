@@ -574,14 +574,43 @@ function checkChineseVoice(final) {
 }
 window.dismissVoiceWarning = function () { lsSet('studioCinese_voiceWarnDismissed', '1'); hide($id('voiceWarning')); };
 
+// iPhone/iPad: con il tasto silenzioso attivo la sintesi vocale del browser è trattata come una suoneria e resta muta.
+// Chiedo al sistema la modalità "riproduzione" (quella di musica e video), che suona anche in silenzioso:
+//  - Safari 17+: Audio Session API (navigator.audioSession.type = 'playback');
+//  - versioni precedenti: un breve audio silenzioso in riproduzione mentre parla la voce porta la pagina in quella modalità.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SILENT_WAV = (() => { // 0,25 s di silenzio, 8 kHz, 8 bit mono
+  const n = 2000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => [...s].forEach((c, i) => { b[o + i] = c.charCodeAt(0); });
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let bin = ''; b.forEach(x => { bin += String.fromCharCode(x); });
+  return 'data:audio/wav;base64,' + btoa(bin);
+})();
+let mediaKeeper = null, mediaKeeperTimer = null;
+function useMediaPlayback(ms) {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* non supportato */ }
+  if (!IS_IOS) return;
+  try {
+    if (!mediaKeeper) { mediaKeeper = new Audio(SILENT_WAV); mediaKeeper.loop = true; mediaKeeper.setAttribute('playsinline', ''); }
+    const p = mediaKeeper.play(); if (p && p.catch) p.catch(() => {});
+    clearTimeout(mediaKeeperTimer);
+    mediaKeeperTimer = setTimeout(() => mediaKeeper.pause(), ms);
+  } catch (e) { /* audio non disponibile: si usa la modalità normale */ }
+}
+window.useMediaPlayback = useMediaPlayback;
+
 window.playAudio = function(text) {
     if(!text) return;
     if (!('speechSynthesis' in window)) { window.showToast("Audio non supportato dal browser.", "error"); return; }
     try {
+        // subito, dentro il tocco dell'utente (iOS permette di avviare l'audio solo lì); durata stimata della frase + margine
+        useMediaPlayback(2500 + String(text).length * 450 / (window.audioRate || 0.85));
         window.speechSynthesis.cancel(); // Blocca eventuali audio in riproduzione
         setTimeout(() => {
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'zh-CN'; utterance.volume = 1; utterance.rate = window.audioRate || 0.85;
+            utterance.onend = () => { if (mediaKeeper) { clearTimeout(mediaKeeperTimer); mediaKeeperTimer = setTimeout(() => mediaKeeper.pause(), 600); } };
             const voices = window.speechSynthesis.getVoices();
             const zhVoice = findZhVoice(voices);
             if (zhVoice) utterance.voice = zhVoice;

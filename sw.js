@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-f81244cd0e'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-efb71d229d'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',

@@ -35,6 +35,9 @@ const AI_PROVIDERS = {
   custom: { urlStore: AI_URL_STORAGE, modelStore: AI_MODEL_STORAGE, keyStore: AI_CUSTOM_KEY_STORAGE }
 };
 
+// Modelli principali elencati nella guida della piattaforma di Tongji: proposti se l'elenco non si può scaricare
+const TONGJI_GUIDE_MODELS = ['DeepSeek-V4.1-Flash', 'GLM-5.3', 'GLM-5.3-Flash', 'Minimax-M3.1-Flash', 'MiMo-V2.6-Flash', 'Qwen3.8-Flash-Next', 'Qwen3.8-27B'];
+
 const lsAi = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const setLsAi = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* storage non disponibile */ } };
 // "https://x/v1/" o ".../v1/chat/completions" → "https://x/v1"
@@ -56,6 +59,7 @@ window.setAiProvider = function (provider) {
   setLsAi(AI_PROVIDER_STORAGE, AI_PROVIDERS[provider] && provider !== 'groq' ? provider : '');
   $id('aiTestResult').innerHTML = '';
   $id('aiModelList').innerHTML = '';
+  showModelChoices([]);
   window.refreshGroqKeyStatus();
 };
 
@@ -169,31 +173,60 @@ function aiErrorMessage(e) {
 }
 
 // Scarica l'elenco dei modelli del servizio (endpoint standard /models) e lo propone nel campo "Modello"
+// Pulsanti con i modelli: si vedono anche sul telefono (il menu <datalist> spesso lì non compare)
+function showModelChoices(ids, note) {
+  const box = $id('aiModelChoices'); if (!box) return;
+  if (!ids.length) { box.innerHTML = ''; hide(box); return; }
+  const cur = ($id('aiModelInput').value || '').trim();
+  box.innerHTML = (note ? `<p class="model-note">${escHtml(note)}</p>` : '') + ids.map(id =>
+    `<button type="button" class="assist-chip${id === cur ? ' model-on' : ''}" data-id="${escHtml(id)}" onclick="window.chooseAiModel(this.dataset.id)">${escHtml(id)}</button>`).join('');
+  show(box);
+}
+window.chooseAiModel = function (id) {
+  $id('aiModelInput').value = id;
+  const p = AI_PROVIDERS[window.getAiProvider()];
+  if (p.modelStore) setLsAi(p.modelStore, id);
+  document.querySelectorAll('#aiModelChoices .assist-chip').forEach(b => b.classList.toggle('model-on', b.dataset.id === id));
+  window.showToast(t('Modello scelto: {m}', { m: id }), 'success');
+};
+// Gli elenchi dei servizi compatibili OpenAI non sono tutti uguali: {data:[{id}]}, {models:[…]}, […], nomi semplici
+function modelIdsFrom(data) {
+  const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : []));
+  return [...new Set(list.map(m => typeof m === 'string' ? m : (m && (m.id || m.name || m.model))).filter(x => typeof x === 'string' && x.trim()))].sort();
+}
+
 window.loadAiModels = async function () {
   const btn = $id('aiModelsBtn'), out = $id('aiTestResult'), orig = btn.innerHTML;
   // usa anche indirizzo e chiave appena scritti, senza obbligare a salvare prima
-  const prov = AI_PROVIDERS[window.getAiProvider()];
+  const provider = window.getAiProvider(), prov = AI_PROVIDERS[provider];
   if (prov.urlStore && $id('aiBaseUrlInput').value.trim()) setLsAi(prov.urlStore, normalizeAiUrl($id('aiBaseUrlInput').value));
   if ($id('groqKeyInput').value.trim()) setLsAi(prov.keyStore, $id('groqKeyInput').value.trim());
   const typedModel = ($id('aiModelInput').value || '').trim();
   btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
   try {
     const { data } = await aiRequest('/models', { method: 'GET' });
-    const ids = (data?.data || []).map(m => m.id).filter(Boolean).sort();
+    const ids = modelIdsFrom(data);
     $id('aiModelList').innerHTML = ids.map(id => `<option value="${escHtml(id)}"></option>`).join('');
     out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#248A3D]';
-    out.innerText = ids.length ? t('{n} modelli disponibili: scegline uno nel campo “Modello” e premi Salva.', { n: ids.length })
+    out.innerText = ids.length ? t('{n} modelli disponibili: tocca quello che vuoi usare.', { n: ids.length })
                                : t('Il servizio risponde ma non ha indicato modelli: scrivi il nome del modello a mano.');
     window.refreshGroqKeyStatus();
-    // resta il modello già scritto se esiste davvero; altrimenti il primo dell'elenco
-    $id('aiModelInput').value = ids.includes(typedModel) ? typedModel : (ids.includes($id('aiModelInput').value) ? $id('aiModelInput').value : (ids[0] || typedModel));
+    // resta il modello già scritto se esiste davvero; altrimenti quello predefinito o il primo dell'elenco
+    const keep = ids.includes(typedModel) ? typedModel : (ids.includes(prov.model) ? prov.model : (ids[0] || typedModel));
+    $id('aiModelInput').value = keep;
+    if (prov.modelStore && keep) setLsAi(prov.modelStore, keep);
+    if (ids.length) showModelChoices(ids);
+    else if (provider === 'tongji') showModelChoices(TONGJI_GUIDE_MODELS, t('Modelli indicati nella guida di Tongji:'));
   } catch (e) {
     out.className = 'text-xs leading-relaxed flex-1 min-w-0 text-[#D70015]';
     out.innerText = aiErrorMessage(e);
+    // Tongji fuori dal campus: propongo comunque i modelli della guida, così si può sceglierne uno
+    if (provider === 'tongji') showModelChoices(TONGJI_GUIDE_MODELS, t('Elenco non scaricato: questi sono i modelli indicati nella guida di Tongji.'));
   } finally {
     btn.innerHTML = orig; btn.disabled = false;
   }
 };
+
 
 // Prova completa: una richiesta vera al modello scelto
 window.testAiConnection = async function () {
