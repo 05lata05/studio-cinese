@@ -225,6 +225,10 @@ $$;
 revoke all on function public.push_public_key(), public.push_subscribe(text, text, text, int, text, text), public.push_unsubscribe(text) from public, anon;
 grant execute on function public.push_public_key(), public.push_subscribe(text, text, text, int, text, text), public.push_unsubscribe(text) to authenticated;
 
+-- La funzione send-reminders usa il ruolo interno service_role: in questo progetto anche lui ha bisogno dei permessi espliciti
+grant select, insert, update, delete on public.push_config, public.push_subscriptions to service_role;
+grant select on public.progress to service_role;
+
 -- Ogni 15 minuti pg_cron chiama la funzione send-reminders (che non richiede chiavi: manda al massimo una notifica al giorno per dispositivo)
 create extension if not exists pg_cron with schema pg_catalog;
 create extension if not exists pg_net with schema extensions;
