@@ -113,7 +113,10 @@ function mergeCourse(a, b) {
 }
 function mergeProfile(a = {}, b = {}) {
   const useB = (b.goalT || 0) > (a.goalT || 0);
-  return { goal: (useB ? b.goal : a.goal) || 20, goalT: Math.max(a.goalT || 0, b.goalT || 0), days: mergeDevices(a.days, b.days, daysSize) };
+  // tour: tutorial e novità già visti (js/tour.js): si tiene il "più avanti" dei due dispositivi
+  const ta = a.tour || {}, tb = b.tour || {};
+  const tour = { v: Math.max(ta.v || 0, tb.v || 0), tongji: ta.tongji === 'done' || tb.tongji === 'done' ? 'done' : (ta.tongji || tb.tongji || '') };
+  return { goal: (useB ? b.goal : a.goal) || 20, goalT: Math.max(a.goalT || 0, b.goalT || 0), days: mergeDevices(a.days, b.days, daysSize), tour };
 }
 
 function writeSnapshot(snap) {

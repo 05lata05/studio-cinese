@@ -74,6 +74,7 @@ JS_LOGIN = """async ([course, lang]) => {
   document.getElementById('passwordInput').value = 'password-di-prova';
   await window.loginUser();
   if (document.getElementById('loginModal').style.display !== 'none') throw new Error('accesso non riuscito: ' + document.getElementById('loginError').innerText);
+  window.profileData.tour = { v: 99, tongji: 'done' }; // tutorial e novità già visti: hanno un test a parte (check_tour)
   window.selectCourse(course);
   await wait(300);
   if (window.currentLang !== lang) window.toggleLanguage();
@@ -378,6 +379,70 @@ def check_speech(browser, base, rep):
     ctx.close()
 
 
+def check_tour(browser, base, rep):
+    """Tutorial Tongji per un account nuovo, proposta facoltativa per chi ha già dati, novità dopo un aggiornamento."""
+    def login(page, prep_js=None):
+        page.goto(f"{base}/index.html")
+        page.wait_for_function("() => typeof window.loginUser === 'function'")
+        if prep_js:
+            page.evaluate(prep_js)
+        page.evaluate("""async () => { window.setLoginMode('login'); document.getElementById('usernameInput').value = 'SmokeTest';
+          document.getElementById('passwordInput').value = 'password-di-prova'; await window.loginUser();
+          if (document.getElementById('courseModal').style.display === 'flex') window.selectCourse('tongji'); }""")
+        page.wait_for_timeout(2200)
+    # 1) account nuovo nel corso Tongji: parte il tutorial
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    ctx.set_default_timeout(8000)
+    page = ctx.new_page()
+    login(page, "() => localStorage.setItem('studioCinese_SmokeTest__course', 'tongji')")
+    rep.check(page.is_visible("#tourLayer .tour-card"), "tutorial", "il tutorial non parte per un account nuovo nel corso Tongji")
+    if page.is_visible("#tourLayer .tour-card"):
+        page.click("#tourLayer .tour-btn-primary")             # benvenuto → impostazioni
+        page.select_option("#tourLesson", "5"); page.select_option("#tourGoal", "30")
+        page.click("#tourLayer .tour-btn-primary")             # salva e continua
+        rep.check(page.evaluate("() => curLesson()") == 5 and page.evaluate("() => window.profileData.goal") == 30, "tutorial", "le impostazioni del tutorial non vengono salvate")
+        spots, over = 0, 0
+        for _ in range(12):
+            if not page.is_visible("#tourLayer .tour-spot.tour-spot-on"):
+                break
+            spots += 1
+            box = page.evaluate("() => { const r = document.querySelector('#tourLayer .tour-card').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }")
+            if box[0] < 0 or box[1] > W or box[2] < 0 or box[3] > H:
+                over += 1
+            page.click("#tourLayer .tour-btn-primary")
+        rep.check(spots >= 9, "tutorial", f"il giro illumina solo {spots} riquadri")
+        rep.check(over == 0, "tutorial", f"la scheda del giro esce dallo schermo in {over} passi")
+        rep.check(page.is_visible("text=🧠") or page.evaluate("() => /Pronto|All set/.test(document.querySelector('#tourLayer .tour-card').innerText)"), "tutorial", "manca la schermata finale")
+        page.click("#tourLayer .tour-btn >> nth=0")
+        rep.check(not page.is_visible("#tourLayer .tour-card") and page.evaluate("() => window.profileData.tour.tongji") == "done", "tutorial", "chiuso il tutorial, non risulta fatto")
+    ctx.close()
+    # 2) chi ha già dati nel corso Tongji: solo la proposta facoltativa
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    page = ctx.new_page()
+    login(page, """() => { localStorage.setItem('studioCinese_SmokeTest__course', 'tongji');
+      localStorage.setItem('studioCinese_SmokeTest__tongji', JSON.stringify({ quiz: [{ timestamp: Date.now(), total: 10, correct: 8 }] })); }""")
+    txt = page.inner_text("#tourLayer .tour-card") if page.is_visible("#tourLayer .tour-card") else ""
+    rep.check("Più tardi" in txt and "Sì, fammelo vedere" in txt, "tutorial", f"chi ha già dati deve ricevere solo la proposta del giro: {txt[:60]!r}")
+    ctx.close()
+    # 3) account che usava l'app prima delle novità: le vede, una volta
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    page = ctx.new_page()
+    login(page, """() => { localStorage.setItem('studioCinese_SmokeTest__course', 'tongji');
+      localStorage.setItem('studioCinese_SmokeTest__profile', JSON.stringify({ goal: 20, days: {}, tour: { v: 1, tongji: 'done' } })); }""")
+    txt = page.inner_text("#tourLayer .tour-card") if page.is_visible("#tourLayer .tour-card") else ""
+    rep.check("Novità" in txt, "novità", f"le novità non compaiono a chi aveva la versione precedente: {txt[:60]!r}")
+    for _ in range(10):
+        if not page.is_visible("#tourLayer .tour-card"):
+            break
+        page.click("#tourLayer .tour-btn-primary")
+    page.reload(); page.wait_for_function("() => typeof window.loginUser === 'function'"); page.wait_for_timeout(2200)
+    rep.check(not page.is_visible("#tourLayer .tour-card"), "novità", "le novità ricompaiono dopo essere state viste")
+    ctx.close()
+
+
 def main():
     try:
         from playwright.sync_api import sync_playwright
@@ -408,6 +473,10 @@ def main():
                 except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
                     rep.fails.append(f"[{where}] il test si è interrotto: {str(e).splitlines()[0]}")
                 ctx.close()
+        try:
+            check_tour(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[tutorial] il test si è interrotto: {str(e).splitlines()[0]}")
         try:
             check_speech(browser, base, rep)
         except Exception as e:

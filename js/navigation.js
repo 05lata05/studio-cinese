@@ -27,7 +27,7 @@ window.renderHomeTiles = function () {
   const box = $id('homeTiles'); if (!box) return;
   box.setAttribute('aria-label', t("Sezioni dell'app"));
   box.innerHTML = HOME_VIEWS.filter(viewAvailable).map(v =>
-    `<button type="button" class="home-tile glass-panel" onclick="window.showView('${v.sec}')">
+    `<button type="button" class="home-tile glass-panel" data-sec="${v.sec}" onclick="window.showView('${v.sec}')">
       <span class="tile-icon" aria-hidden="true">${v.emoji}</span>
       <span class="tile-title">${t(v.title)}</span>
       <span class="tile-desc">${t(v.desc)}</span>

@@ -349,6 +349,7 @@
           <button onclick="window.cloudSync(false)" class="bg-apple-blue hover:bg-apple-bluedark text-white font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">☁️ Salva ora nell’account</button>
           <button onclick="window.logoutUser()" class="bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">Esci da questo dispositivo</button>
           <button onclick="window.deleteMyAccount()" class="bg-white/80 hover:bg-white border border-red-200 text-[#D70015] font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🗑️ Elimina account</button>
+          <button type="button" id="tourReplayBtn" onclick="window.startTongjiTour()" class="hidden bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🧭 Rivedi il tutorial</button>
         </div>
       </div>
       <!-- PROMEMORIA GIORNALIERO (js/reminders.js) -->
@@ -865,6 +866,7 @@
 <script src="js/speak.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
+<script src="js/tour.js"></script>
 <script src="js/init.js"></script>
 <script>
 // ─── PWA: registrazione service worker (abilita installazione + offline) ──────

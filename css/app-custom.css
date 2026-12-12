@@ -228,6 +228,41 @@
   html.dark .ts-today, html.dark .ts-hit.ts-hit-on .ts-cal { stroke: #F5F5F7; }
   html.dark .ts-table th, html.dark .ts-table td { border-color: rgba(235,235,245,0.12); }
 
+  /* Tutorial e novità (js/tour.js) */
+  .tour-layer { position: fixed; inset: 0; z-index: 2000; display: none; }
+  .tour-layer.tour-layer-on { display: block; }
+  body.tour-on { overflow: hidden; }
+  .tour-layer::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
+  .tour-layer:has(.tour-spot-on)::before { background: transparent; }
+  .tour-spot { position: fixed; border-radius: 1.4rem; pointer-events: none; display: none; box-shadow: 0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px #0A84FF; transition: all 0.25s ease; }
+  .tour-spot.tour-spot-on { display: block; }
+  .tour-card { position: fixed; left: 50%; transform: translateX(-50%); width: min(24rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); overflow-y: auto;
+    background: #fff; color: #1D1D1F; border-radius: 1.4rem; padding: 1.2rem 1.2rem 1rem; box-shadow: 0 12px 40px rgba(0,0,0,0.3); outline: none; }
+  .tour-card-center { top: 50%; transform: translate(-50%, -50%); }
+  .tour-card-top { top: max(1rem, env(safe-area-inset-top)); }
+  .tour-card-bottom { bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .tour-card h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 0.4rem; }
+  .tour-card p { font-size: 0.92rem; line-height: 1.5; color: #3A3A3C; margin-bottom: 0.4rem; }
+  .tour-emoji { font-size: 2.2rem; text-align: center; margin-bottom: 0.25rem !important; }
+  .tour-count { font-size: 0.75rem !important; font-weight: 700; color: #6E6E73 !important; letter-spacing: 0.04em; margin-bottom: 0.15rem !important; }
+  .tour-btns { display: flex; gap: 0.5rem; margin-top: 0.9rem; }
+  .tour-btn { flex: 1; min-height: 2.75rem; border-radius: 0.9rem; font-weight: 700; font-size: 0.95rem; background: #F2F2F7; color: #1D1D1F; }
+  .tour-btn-primary { background: #007AFF; color: #fff; }
+  .tour-skip { color: #6E6E73; }
+  .tour-field { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.75rem; }
+  .tour-field > span { font-size: 0.8rem; font-weight: 700; color: #1D1D1F; }
+  .tour-field select, .tour-check select { padding: 0.6rem 0.75rem; border-radius: 0.75rem; font-size: 0.95rem; }
+  .tour-field small, .tour-note { font-size: 0.75rem; color: #6E6E73; line-height: 1.4; display: block; }
+  .tour-check { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; font-size: 0.9rem; font-weight: 600; }
+  .tour-check input { width: 1.15rem; height: 1.15rem; accent-color: #007AFF; }
+  .tour-note { margin-top: 0.35rem; }
+  html.dark .tour-card { background: #2C2C2E; color: #F5F5F7; }
+  html.dark .tour-card p { color: #D1D1D6; }
+  html.dark .tour-count, html.dark .tour-field small, html.dark .tour-note, html.dark .tour-skip { color: #A1A1A6 !important; }
+  html.dark .tour-field > span { color: #F5F5F7; }
+  html.dark .tour-btn { background: #3A3A3C; color: #F5F5F7; }
+  html.dark .tour-btn-primary { background: #0A84FF; color: #fff; }
+
   /* Promemoria giornaliero */
   .reminder-panel { background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6); border-radius: 1.5rem; padding: 1.25rem; margin-bottom: 2rem; }
   .reminder-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
