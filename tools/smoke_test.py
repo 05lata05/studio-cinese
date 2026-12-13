@@ -341,6 +341,42 @@ def check_assistant(browser, base, rep):
     ctx.close()
 
 
+def check_listen(browser, base, rep):
+    """Ascolto (beta): ogni tipo di esercizio ha elementi con l'audio registrato, le opzioni contengono la risposta giusta,
+    rispondere mostra la soluzione e a fine sessione va nello storico. Audio offline: stessa cache del service worker."""
+    import re
+    sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+    off = open(os.path.join(ROOT, "js", "audio-offline.js"), encoding="utf-8").read()
+    a = re.search(r"const AUDIO_CACHE = '([^']+)'", sw).group(1)
+    b = re.search(r"const AUDIO_OFFLINE_CACHE = '([^']+)'", off).group(1)
+    rep.check(a == b, "audio offline", f"AUDIO_OFFLINE_CACHE ({b}) in js/audio-offline.js diverso da AUDIO_CACHE ({a}) in sw.js")
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    ctx.set_default_timeout(10000)
+    page = ctx.new_page()
+    page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    page.wait_for_function("() => !!window.pinyinPro", timeout=20000)
+    page.evaluate("() => window.showView('sec-listen')")
+    page.wait_for_timeout(300)
+    for typ in ["tones", "words", "sentences"]:
+        n = page.evaluate(f"() => {{ $id('listenFrom').value = 1; $id('listenTo').value = 3; return listenItems('{typ}').length; }}")
+        rep.check(n >= 10, "ascolto", f"troppo pochi elementi '{typ}' nelle lezioni 1-3: {n}")
+    page.select_option("#listenType", "tones"); page.select_option("#listenAmount", "5")
+    page.click("#listenSetup .speak-start")
+    ok = page.evaluate("() => listenState && listenState.q.options.length === 4 && listenState.q.options.includes(listenState.q.right)")
+    rep.check(ok, "ascolto", "le 4 opzioni dei toni non contengono la risposta giusta")
+    for i in range(5):
+        page.click("#listenOptions .listen-opt >> nth=0")
+        rep.check(page.is_visible("#listenNextBtn") and page.is_visible("#listenReveal .listen-zh"), "ascolto", "dopo la risposta non compaiono soluzione e «Avanti»")
+        page.click("#listenNextBtn")
+    rep.check(page.is_visible("#listenEnd"), "ascolto", "a fine sessione non compare il riepilogo")
+    last = page.evaluate("() => window.megaQuizHistoryData[0]")
+    rep.check(last and last.get("category") == "Ascolto" and last.get("total") == 5, "ascolto", f"la sessione non è nello storico: {last}")
+    ctx.close()
+
+
 def check_speech(browser, base, rep):
     """Pronuncia (con un riconoscimento vocale simulato) e audio registrato dei testi del corso."""
     ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
@@ -491,6 +527,10 @@ def main():
             check_speech(browser, base, rep)
         except Exception as e:
             rep.fails.append(f"[pronuncia/audio] il test si è interrotto: {str(e).splitlines()[0]}")
+        try:
+            check_listen(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[ascolto] il test si è interrotto: {str(e).splitlines()[0]}")
         try:
             check_assistant(browser, base, rep)
         except Exception as e:

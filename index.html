@@ -312,6 +312,47 @@
     </div>
   </section>
 
+  <!-- ASCOLTO (js/listen.js) -->
+  <section class="glass-panel rounded-3xl overflow-hidden">
+    <div onclick="window.toggleSection('sec-listen', 'icon-listen')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">👂</span> Ascolto (beta)</h2>
+      <span id="icon-listen" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
+    </div>
+    <div id="sec-listen" class="p-6 hidden">
+      <div id="listenSetup">
+        <p class="speak-intro">Senti una parola o una frase senza vederla scritta e scegli la risposta: i toni, il significato della parola o quello della frase. Con la voce registrata del corso.</p>
+        <div class="speak-form">
+          <label class="speak-field"><span>Cosa vuoi esercitare</span>
+            <select id="listenType" class="glass-input">
+              <option value="tones">Toni</option>
+              <option value="words">Parole (significato)</option>
+              <option value="sentences">Frasi (significato)</option>
+            </select></label>
+          <div id="listenRangeRow" class="speak-field"><span>Lezioni</span>
+            <div class="speak-range"><select id="listenFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('listenTo').dataset.set = '1'"></select><span>→</span><select id="listenTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'"></select></div></div>
+          <label class="speak-field"><span>Quante</span>
+            <select id="listenAmount" class="glass-input"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label>
+        </div>
+        <button type="button" onclick="window.startListen()" class="speak-btn speak-btn-primary speak-start">👂 Inizia</button>
+        <p class="speak-note">Per ascoltare anche senza connessione attiva «Audio offline» in Account e backup.</p>
+      </div>
+      <div id="listenPlay" class="hidden">
+        <div class="speak-top"><span id="listenCount" class="speak-count"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endListen(false)">Termina</button></div>
+        <div class="speak-card">
+          <p id="listenAsk" class="listen-ask"></p>
+          <div class="listen-play-btns">
+            <button type="button" class="listen-big" onclick="window.listenPlay()" aria-label="Ascolta di nuovo">🔊</button>
+            <button type="button" class="speak-btn speak-btn-small" onclick="window.listenPlay(true)">🐢 Più lento</button>
+          </div>
+          <div id="listenOptions" class="listen-options"></div>
+          <div id="listenReveal" aria-live="polite"></div>
+        </div>
+        <button type="button" id="listenNextBtn" class="speak-btn speak-btn-primary speak-next hidden" onclick="window.listenNext()">Avanti →</button>
+      </div>
+      <div id="listenEnd" class="speak-end hidden"></div>
+    </div>
+  </section>
+
   <!-- CLASSIFICHE -->
   <section class="glass-panel rounded-3xl overflow-hidden">
     <div onclick="window.toggleSection('sec-ranking', 'icon-ranking')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
@@ -365,6 +406,16 @@
         <p class="reminder-intro">Una notifica all’ora che scegli, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.</p>
         <label class="reminder-hour"><span>Ora</span><select id="reminderHour" class="glass-input" onchange="window.setReminderHour(this.value)"><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></label>
         <p id="reminderStatus" class="reminder-status" aria-live="polite"></p>
+      </div>
+      <!-- AUDIO OFFLINE (js/audio-offline.js) -->
+      <div id="audioOfflinePanel" class="reminder-panel">
+        <div class="reminder-top">
+          <h3 class="reminder-title">🎧 Audio offline</h3>
+          <label class="reminder-switch"><input type="checkbox" id="audioOfflineToggle" onchange="window.toggleAudioOffline(this.checked)" aria-label="Scarica tutto l’audio su questo dispositivo"><span></span></label>
+        </div>
+        <p class="reminder-intro">Scarica sul dispositivo tutto l’audio registrato (circa 25 MB, una volta sola): così ascolto, pronuncia e ogni pulsante 🔊 funzionano anche senza connessione o con la VPN lenta. Vale solo per questo dispositivo.</p>
+        <div id="audioOfflineBar" class="audio-off-bar hidden"><span></span></div>
+        <p id="audioOfflineStatus" class="reminder-status" aria-live="polite"></p>
       </div>
       <!-- AMMINISTRAZIONE: visibile solo agli amministratori (js/admin.js) -->
       <div id="adminPanel" class="admin-panel hidden">
@@ -868,6 +919,8 @@
 <script src="js/reminders.js"></script>
 <script src="js/assistant.js"></script>
 <script src="js/speak.js"></script>
+<script src="js/listen.js"></script>
+<script src="js/audio-offline.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/tour.js"></script>

@@ -13,7 +13,8 @@
   const hadController = !!sw.controller;
   let reg = null, pending = false, lastCheck = 0;
 
-  const busy = () => (window.megaQuizState && window.megaQuizState.active) || (window.fcQuizState && window.fcQuizState.active);
+  const busy = () => (window.megaQuizState && window.megaQuizState.active) || (window.fcQuizState && window.fcQuizState.active) ||
+    (typeof listenState !== 'undefined' && !!listenState) || (typeof speakState !== 'undefined' && !!speakState);
   const check = () => {
     if (!reg) return Promise.resolve();
     lastCheck = Date.now();

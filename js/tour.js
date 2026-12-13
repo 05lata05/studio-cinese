@@ -19,9 +19,12 @@ const FEATURES = [
   { v: 2, id: 'andamento', sec: 'sec-stats', title: 'Statistiche nel tempo', text: 'In Statistiche ora vedi le risposte di ogni settimana, la percentuale di risposte giuste e il calendario dei giorni di studio.' },
   { v: 2, id: 'promemoria', sec: 'sec-backup', title: 'Promemoria giornaliero', text: 'In Account e backup puoi attivare una notifica all’ora che vuoi, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.' },
   // Versione 3: aggiornamenti visibili
-  { v: 3, id: 'aggiornamenti', sec: 'sec-backup', title: 'Aggiornamenti automatici', text: 'L’app si aggiorna da sola quando la apri (mai durante un quiz). In Account e backup vedi la versione che hai e puoi controllare se ce n’è una nuova.' }
+  { v: 3, id: 'aggiornamenti', sec: 'sec-backup', title: 'Aggiornamenti automatici', text: 'L’app si aggiorna da sola quando la apri (mai durante un quiz). In Account e backup vedi la versione che hai e puoi controllare se ce n’è una nuova.' },
+  // Versione 4: ascolto e audio offline
+  { v: 4, id: 'ascolto', sec: 'sec-listen', title: 'Ascolto (beta)', text: 'Senti una parola o una frase senza vederla scritta e riconosci i toni, il significato della parola o quello della frase.' },
+  { v: 4, id: 'audio-offline', sec: 'sec-backup', title: 'Audio offline', text: 'In Account e backup puoi scaricare tutto l’audio sul telefono (circa 25 MB): così funziona tutto anche senza connessione.' }
 ];
-const FEATURES_VERSION = 3;
+const FEATURES_VERSION = 4;
 
 // Giro della home del tutorial Tongji (un passo per riquadro)
 const TOUR_TILES = [
@@ -30,6 +33,7 @@ const TOUR_TILES = [
   { sec: 'sec-flash', title: '🗂️ Flashcards', text: 'Memory con le carte: scegli le lezioni e segna se sapevi la parola. Puoi anche sfogliarle una alla volta.' },
   { sec: 'sec-mega-quiz', title: '📝 Mega-Quiz', text: 'Esercizi di ogni tipo sulle lezioni che scegli (es. dalla 1 alla 4): completamento, frasi da riordinare, domande, ascolto.' },
   { sec: 'sec-speak', title: '🎤 Pronuncia (beta)', text: 'Leggi ad alta voce: l’app ti dice quali sillabe e quali toni erano giusti.' },
+  { sec: 'sec-listen', title: '👂 Ascolto (beta)', text: 'Ascolta senza leggere: riconosci i toni e il significato di parole e frasi.' },
   { sec: 'sec-writer', title: '✍️ Tratti e dettato', text: 'L’ordine dei tratti di ogni carattere e il dettato, a mano o con la tastiera cinese.' },
   { sec: 'sec-ai', title: '✨ AI Tutor', text: 'Un assistente che conosce i tuoi progressi: chiedigli consigli, quiz su misura o nuovi vocaboli. Serve una chiave (Groq gratuita, o quella di Tongji).' },
   { sec: 'sec-stats', title: '📊 Statistiche', text: 'I tuoi progressi nel tempo, lezione per lezione, e lo storico dei quiz.' },

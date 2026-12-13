@@ -498,3 +498,29 @@
   background:rgba(255,255,255,.95); color:#1D1D1F; box-shadow:0 8px 30px rgba(0,0,0,.15); font-size:.85rem; font-weight:600; }
 .update-bar button { flex-shrink:0; background:#007AFF; color:#fff; border-radius:10px; padding:.45rem .8rem; font-weight:700; }
 html.dark .update-bar { background:rgba(44,44,46,.96); color:#F5F5F7; }
+
+/* Ascolto (js/listen.js) */
+.listen-ask { font-weight:700; font-size:1.05rem; color:#1D1D1F; text-align:center; }
+.listen-play-btns { display:flex; align-items:center; justify-content:center; gap:.75rem; margin:.9rem 0 1rem; }
+.listen-big { width:4.5rem; height:4.5rem; border-radius:9999px; font-size:2rem; background:#007AFF; color:#fff; box-shadow:0 6px 18px rgba(0,122,255,.35); }
+.listen-big:active { transform:scale(.95); }
+.listen-options { display:grid; gap:.5rem; }
+.listen-opt { width:100%; text-align:left; padding:.8rem 1rem; border-radius:.9rem; background:rgba(255,255,255,.85); border:1px solid rgba(0,0,0,.08); color:#1D1D1F; font-weight:600; font-size:.95rem; line-height:1.35; }
+.listen-opt-py { text-align:center; font-size:1.2rem; }
+.listen-opt.listen-right { background:#E3F9E8; border-color:#34C759; color:#0B6B2B; }
+.listen-opt.listen-wrong { background:#FFE5E3; border-color:#FF3B30; color:#A3140B; }
+.listen-opt:disabled { cursor:default; }
+.listen-verdict { margin-top:1rem; font-weight:700; text-align:center; }
+.listen-good { color:#1E8E3E; } .listen-bad { color:#D70015; }
+.listen-zh { font-size:1.8rem; text-align:center; margin-top:.4rem; color:#1D1D1F; }
+.listen-py { text-align:center; color:#007AFF; font-weight:600; }
+.listen-mean { text-align:center; color:#6E6E73; font-size:.9rem; margin-top:.2rem; }
+html.dark .listen-ask, html.dark .listen-zh { color:#F5F5F7; }
+html.dark .listen-opt { background:rgba(58,58,60,.85); border-color:rgba(255,255,255,.1); color:#F5F5F7; }
+html.dark .listen-opt.listen-right { background:rgba(48,209,88,.22); border-color:#30D158; color:#7CF29A; }
+html.dark .listen-opt.listen-wrong { background:rgba(255,69,58,.22); border-color:#FF453A; color:#FF9C94; }
+html.dark .listen-good { color:#30D158; } html.dark .listen-bad { color:#FF6961; }
+html.dark .listen-py { color:#64D2FF; } html.dark .listen-mean { color:#A1A1A6; }
+/* Audio offline (js/audio-offline.js) */
+.audio-off-bar { height:.5rem; border-radius:9999px; background:rgba(120,120,128,.2); overflow:hidden; margin-top:.75rem; }
+.audio-off-bar span { display:block; height:100%; width:0; background:#007AFF; transition:width .3s; }
