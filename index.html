@@ -351,6 +351,10 @@
           <button onclick="window.deleteMyAccount()" class="bg-white/80 hover:bg-white border border-red-200 text-[#D70015] font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🗑️ Elimina account</button>
           <button type="button" id="tourReplayBtn" onclick="window.startTongjiTour()" class="hidden bg-white/80 hover:bg-white border border-gray-200 text-apple-text font-semibold py-3 px-5 rounded-xl shadow-sm transition text-sm">🧭 Rivedi il tutorial</button>
         </div>
+        <div class="app-version-row">
+          <span id="appVersion" class="text-xs text-apple-textsec"></span>
+          <button type="button" onclick="window.checkAppUpdate()" class="text-xs font-semibold text-apple-blue">🔄 Controlla aggiornamenti</button>
+        </div>
       </div>
       <!-- PROMEMORIA GIORNALIERO (js/reminders.js) -->
       <div id="reminderPanel" class="reminder-panel">
@@ -868,27 +872,6 @@
 <script src="js/analytics.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/init.js"></script>
-<script>
-// ─── PWA: registrazione service worker (abilita installazione + offline) ──────
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      // L'app installata spesso non viene riaperta ma solo ripresa: a ogni ritorno controllo se c'è una versione nuova
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-    }).catch(err => console.error('SW registration failed:', err));
-  });
-  // Versione nuova installata: ricarico la pagina per mostrarla subito (mai durante un quiz: aspetto che l'app vada in secondo piano)
-  let swReloadPending = false;
-  const swBusy = () => (window.megaQuizState && window.megaQuizState.active) || (window.fcQuizState && window.fcQuizState.active);
-  const swReload = () => { if (swReloadPending && !swBusy()) { swReloadPending = false; location.reload(); } };
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) return; // prima installazione: la pagina è già quella giusta
-    swReloadPending = true; swReload();
-  });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') swReload(); });
-}
-
-</script>
+<script src="js/update.js"></script>
 </body>
 </html>

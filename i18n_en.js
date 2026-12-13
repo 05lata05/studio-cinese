@@ -767,5 +767,16 @@ window.I18N_EN = {
   "Statistiche nel tempo": "Progress over time",
   "In Statistiche ora vedi le risposte di ogni settimana, la percentuale di risposte giuste e il calendario dei giorni di studio.": "In Statistics you now see your answers each week, the percentage of correct answers and a calendar of your study days.",
   "Promemoria giornaliero": "Daily reminder",
-  "In Account e backup puoi attivare una notifica all’ora che vuoi, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.": "In Account and backup you can turn on a notification at the time you want, only on days when you haven't reached your goal yet."
+  "In Account e backup puoi attivare una notifica all’ora che vuoi, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.": "In Account and backup you can turn on a notification at the time you want, only on days when you haven't reached your goal yet.",
+  "Aggiorna ora": "Update now",
+  "Aggiornamenti automatici non disponibili qui": "Automatic updates are not available here",
+  "Aggiornamenti non ancora pronti, riprova tra poco": "Updates not ready yet, try again in a moment",
+  "Non riesco a raggiungere il sito: controlla la connessione (o la VPN)": "Can't reach the website: check your connection (or VPN)",
+  "Nuova versione pronta: si aggiorna alla fine del quiz": "New version ready: it will update when the quiz ends",
+  "Versione dell’app: {v}": "App version: {v}",
+  "✓ Hai già l’ultima versione": "✓ You already have the latest version",
+  "⬇️ Scarico la nuova versione dell’app…": "⬇️ Downloading the new version of the app…",
+  "🔄 Controlla aggiornamenti": "🔄 Check for updates",
+  "Aggiornamenti automatici": "Automatic updates",
+  "L’app si aggiorna da sola quando la apri (mai durante un quiz). In Account e backup vedi la versione che hai e puoi controllare se ce n’è una nuova.": "The app updates itself when you open it (never during a quiz). In Account and backup you can see which version you have and check for a new one."
 };

@@ -17,9 +17,11 @@ const FEATURES = [
   { v: 2, id: 'audio', title: 'Audio registrato', text: 'Parole, frasi e dialoghi ora hanno una voce registrata, uguale su ogni telefono, che suona anche con il silenzioso.' },
   { v: 2, id: 'pronuncia', sec: 'sec-speak', title: 'Pronuncia (beta)', text: 'Leggi ad alta voce una parola o una frase: l’app ti dice quali sillabe e quali toni erano giusti.' },
   { v: 2, id: 'andamento', sec: 'sec-stats', title: 'Statistiche nel tempo', text: 'In Statistiche ora vedi le risposte di ogni settimana, la percentuale di risposte giuste e il calendario dei giorni di studio.' },
-  { v: 2, id: 'promemoria', sec: 'sec-backup', title: 'Promemoria giornaliero', text: 'In Account e backup puoi attivare una notifica all’ora che vuoi, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.' }
+  { v: 2, id: 'promemoria', sec: 'sec-backup', title: 'Promemoria giornaliero', text: 'In Account e backup puoi attivare una notifica all’ora che vuoi, solo nei giorni in cui non hai ancora raggiunto l’obiettivo.' },
+  // Versione 3: aggiornamenti visibili
+  { v: 3, id: 'aggiornamenti', sec: 'sec-backup', title: 'Aggiornamenti automatici', text: 'L’app si aggiorna da sola quando la apri (mai durante un quiz). In Account e backup vedi la versione che hai e puoi controllare se ce n’è una nuova.' }
 ];
-const FEATURES_VERSION = 2;
+const FEATURES_VERSION = 3;
 
 // Giro della home del tutorial Tongji (un passo per riquadro)
 const TOUR_TILES = [

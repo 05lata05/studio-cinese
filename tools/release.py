@@ -86,11 +86,10 @@ def sync_local_copy():
     marker = '<meta name="apple-mobile-web-app-title" content="Studio Cinese">\n'
     try:
         head = src[src.index("<!-- PWA: manifest, icone"):src.index(marker) + len(marker)]
-        i = src.index("// ─── PWA: registrazione service worker")
-        sw = src[i:src.index("</script>", i)]
     except ValueError:
-        stop("in index.html non trovo il blocco dei tag PWA o la registrazione del service worker")
-    write(os.path.join(PARENT, "studio_cinese_v4_1.html"), src.replace(head, "").replace(sw, ""))
+        stop("in index.html non trovo il blocco dei tag PWA")
+    # js/update.js resta: aperto come file (file://) non registra il service worker
+    write(os.path.join(PARENT, "studio_cinese_v4_1.html"), src.replace(head, ""))
     for f in LOCAL_COPY_FILES:
         os.makedirs(os.path.dirname(os.path.join(PARENT, f)), exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, f), os.path.join(PARENT, f))

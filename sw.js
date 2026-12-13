@@ -3,7 +3,7 @@
 // Copre sia i file del sito sia gli script CDN esterni (Tailwind, HanziWriter), cosi' l'app
 // funziona anche offline una volta aperta la prima volta.
 
-const CACHE_NAME = 'studio-cinese-3277eac4ec'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
+const CACHE_NAME = 'studio-cinese-76fd0ea769'; // calcolato da tools/release.py dal contenuto dei file: non modificarlo a mano
 
 const APP_SHELL = [
   './',
@@ -35,6 +35,7 @@ const APP_SHELL = [
   './js/navigation.js',
   './js/analytics.js',
   './js/tour.js',
+  './js/update.js',
   './js/init.js',
   './css/app-custom.css',
   './manifest.json',
@@ -103,6 +104,11 @@ self.addEventListener('fetch', (event) => {
       return cached || networkFetch;
     })
   );
+});
+
+// Versione installata, chiesta dalla pagina (Account e backup)
+self.addEventListener('message', (event) => {
+  if (event.data === 'version' && event.ports && event.ports[0]) event.ports[0].postMessage(CACHE_NAME);
 });
 
 // ─── Promemoria giornaliero (notifiche inviate dalla funzione Supabase send-reminders) ─────────────

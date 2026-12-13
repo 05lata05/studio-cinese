@@ -490,3 +490,11 @@
   html.dark [class~="border-red-200"] { border-color: rgba(255,69,58,0.35); }
   html.dark [class~="divide-gray-200/50"] > * + * { border-color: rgba(255,255,255,0.08); }
   html.dark .keep-light, html.dark [class~="keep-light"] { background-color: #FFFFFF; color: #1D1D1F; } /* riquadri di scrittura dei caratteri */
+
+/* Aggiornamenti (js/update.js) */
+.app-version-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-top:1rem; }
+.update-bar { position:fixed; left:12px; right:12px; margin:0 auto; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:998;
+  display:flex; align-items:center; justify-content:space-between; gap:.75rem; max-width:480px; padding:.6rem .6rem .6rem 1rem; border-radius:16px;
+  background:rgba(255,255,255,.95); color:#1D1D1F; box-shadow:0 8px 30px rgba(0,0,0,.15); font-size:.85rem; font-weight:600; }
+.update-bar button { flex-shrink:0; background:#007AFF; color:#fff; border-radius:10px; padding:.45rem .8rem; font-weight:700; }
+html.dark .update-bar { background:rgba(44,44,46,.96); color:#F5F5F7; }

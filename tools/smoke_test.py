@@ -276,6 +276,16 @@ def check_offline(browser, base, rep):
     }""")
     not_cached = [f for f in shell if f and f not in cached]
     rep.check(not not_cached, "offline", "il service worker non ha messo in cache: " + ", ".join(sorted(not_cached)))
+    # Aggiornamenti: versione installata visibile in Account e backup, "Controlla aggiornamenti" risponde
+    version = re.search(r"const CACHE_NAME = 'studio-cinese-([0-9a-f]{8})", sw).group(1)
+    page.evaluate("() => window.showView('sec-backup')")
+    page.wait_for_timeout(500)
+    shown = page.evaluate("() => document.getElementById('appVersion').textContent")
+    rep.check(version in shown, "aggiornamenti", f"in Account e backup non compare la versione {version}: {shown!r}")
+    page.evaluate("() => window.checkAppUpdate()")
+    page.wait_for_timeout(1500)
+    toast = page.inner_text("#toastContainer")
+    rep.check("ultima versione" in toast, "aggiornamenti", f"'Controlla aggiornamenti' non conferma l'ultima versione: {toast[:80]!r}")
     ctx.set_offline(True)
     page.reload()
     page.wait_for_function("() => typeof window.loginUser === 'function'")

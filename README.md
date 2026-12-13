@@ -4,10 +4,23 @@ App per lo studio del cinese mandarino di Luigi Latagliata, installabile come ve
 
 ## 👉 [Apri l'app: 05lata05.github.io/studio-cinese](https://05lata05.github.io/studio-cinese/)
 
-Si usa direttamente nel browser, su telefono e computer, in italiano o in inglese. Per installarla come app vedi [Come installarla](#come-installarla).
+È gratuita, in italiano o in inglese, e si installa come una vera app (icona sulla schermata Home, finestra propria, funziona anche offline). Basta aprire il link e seguire le istruzioni del proprio dispositivo:
 
-**English:** Mandarin Chinese study app (flashcards, quizzes, stroke order, dictation), fully available in English.
-**[Open the app](https://05lata05.github.io/studio-cinese/)** in your browser, or see [Installation (English)](#installation-english) to install it on your phone or computer.
+| Dispositivo | Browser | Come installarla |
+|---|---|---|
+| 📱 **iPhone / iPad** | Safari | Condividi (□↑; nelle versioni recenti è nel menu "…") → **"Aggiungi alla schermata Home"** (o "Aggiungi a Home") → Aggiungi |
+| 📱 **Android** | Chrome | Banner "Installa app", oppure Menu (⋮) → **"Installa app"** / "Aggiungi a schermata Home" |
+| 💻 **Windows / Linux / Mac** | Chrome | Icona di installazione (monitor con freccia ⤓) a destra nella barra degli indirizzi, oppure Menu (⋮) → "Trasmetti, salva e condividi" → **"Installa pagina come app…"** |
+| 💻 **Windows / Mac** | Edge | Icona "App disponibile" nella barra degli indirizzi, oppure Menu (…) → App → **"Installa questo sito come app"** |
+| 💻 **Mac** (macOS 14+) | Safari | Menu File → **"Aggiungi al Dock"** |
+| 🦊 qualsiasi | Firefox | Non installa le app web: usala come sito, con un segnalibro |
+
+Poi crea un account (nickname e password): i progressi restano nell'account e si ritrovano su ogni dispositivo. **L'app si aggiorna da sola** ogni volta che la apri. Dettagli in [Come installarla](#come-installarla).
+
+**English:** Mandarin Chinese study app, fully available in English. **[Open the app](https://05lata05.github.io/studio-cinese/)** and install it: iPhone/iPad → Safari → Share (□↑) → "Add to Home Screen"; Android → Chrome → menu (⋮) → "Install app"; computer → Chrome or Edge → install icon in the address bar; Mac → Safari → File → "Add to Dock". See [Installation (English)](#installation-english).
+
+## Novità
+- **Dicembre 2026**: account e classifiche · assistente AI che conosce i tuoi progressi · audio registrato (suona anche con il silenzioso) · pronuncia con controllo dei toni (beta) · statistiche nel tempo · promemoria giornaliero · tutorial del corso Tongji e spiegazione delle novità · aggiornamenti automatici con versione visibile in Account e backup.
 
 ---
 
@@ -17,7 +30,7 @@ Si usa direttamente nel browser, su telefono e computer, in italiano o in ingles
   - `state.js` stato iniziale · `data-politecnico.js` dati del corso Politecnico (vocaboli, esercizi, letture), **generato** da `polimi_src/build.py`
   - `core.js` utilità, lingua, corsi, accesso, salvataggi, ripasso dilazionato, progressi, audio, avvisi, tema
   - `quiz-pool.js` stato delle parole e banca delle domande · `vocabulary.js` filtri, aggiornamento interfaccia, tabella, vocaboli personali
-  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI) · `speak.js` (pronuncia) · `stats-time.js` (statistiche nel tempo) · `admin.js` (pannello amministratore) · `reminders.js` (promemoria giornaliero) · `tour.js` (tutorial Tongji e novità)
+  - `flashcards.js` · `megaquiz.js` · `ai.js` · `writing.js` (tratti) · `stats.js` · `lessons.js` (lezioni Tongji) · `dictation.js` · `sync.js` · `account.js` (account, salvataggio nell'account, classifiche) · `assistant.js` (assistente AI) · `speak.js` (pronuncia) · `stats-time.js` (statistiche nel tempo) · `admin.js` (pannello amministratore) · `reminders.js` (promemoria giornaliero) · `tour.js` (tutorial Tongji e novità) · `update.js` (aggiornamenti dell'app)
   - `navigation.js` home a riquadri e schermate · `init.js` avvio
 - `css/app-custom.css` — stili propri dell'app (tema scuro, home, flashcard…); quelli di Tailwind sono in `app.css`
 - `tongji_data.js` — contenuti del corso Tongji (初级汉语口语 1), **generato**: non modificarlo a mano
@@ -48,6 +61,7 @@ Ogni corso ha i propri salvataggi, statistiche e backup. Dialoghi, letture ed es
 - **Obiettivo giornaliero e serie di giorni** (🔥), comuni ai due corsi.
 - **Statistiche nel tempo** (in cima a Statistiche): risposte per settimana, percentuale di risposte giuste, calendario dei giorni di studio (con l'obiettivo raggiunto) e parole studiate, nelle ultime 12-16 settimane del corso attivo. Toccando una barra o un giorno compare il dettaglio; sotto c'è la tabella con i dati.
 - **Promemoria giornaliero** (Account e backup › 🔔): una notifica all'ora scelta, solo nei giorni in cui l'obiettivo non è ancora raggiunto (dice quante risposte mancano o quante parole sono da ripassare). Su iPhone funziona solo con l'app installata nella schermata Home (iOS 16.4+); su Android e computer anche dal browser. Uscendo dall'account il dispositivo smette di riceverli.
+- **Aggiornamenti automatici**: a ogni apertura, a ogni ritorno nell'app, quando torna la rete e ogni 30 minuti l'app controlla se sul sito c'è una versione nuova; se c'è compare "⬇️ Scarico la nuova versione…" e la pagina si ricarica da sola. Mai durante un quiz: compare la barra "Nuova versione pronta" (con "Aggiorna ora") e si aggiorna a quiz finito. In Account e backup si vede la versione installata (le prime 8 cifre di `CACHE_NAME` in `sw.js`) e c'è "🔄 Controlla aggiornamenti". Serve che il telefono raggiunga github.io (in Cina di solito con la VPN): senza rete l'app usa la versione che ha già. Il codice è in `js/update.js`.
 - **Ripeti gli errori** del Mega-Quiz: una domanda sparisce dall'elenco quando la indovini.
 - **Pinyin anche nelle risposte**: nel Mega-Quiz "💡 Mostra Pinyin" mostra il pinyin della domanda e, sotto, quello di ogni risposta o pezzo da riordinare. Per frasi e parole del corso si usa il pinyin del libro; per il resto la libreria pinyin-pro (versione fissata nel `<head>`), corretta da alcune regole per i casi tipici (了, 地/得, 一/不, verbi ripetuti, tono neutro).
 - **Meno domande ripetute**: l'app ricorda in quale quiz è uscita ogni domanda e nei quiz successivi propone prima quelle mai viste o viste da più tempo (sincronizzato tra i dispositivi).
@@ -96,7 +110,7 @@ L'app è su **https://05lata05.github.io/studio-cinese/**. Si può usare diretta
 ### Sul telefono
 1. Apri il link da **Chrome** (Android) o **Safari** (iPhone).
 2. **Android/Chrome**: tocca il banner "Installa app" oppure Menu (⋮) → "Installa app" / "Aggiungi a schermata Home".
-3. **iPhone/Safari**: tocca il pulsante Condividi (□↑) → "Aggiungi a Home".
+3. **iPhone/Safari**: tocca il pulsante Condividi (□↑; su iOS recenti è nel menu "…" in basso) → "Aggiungi alla schermata Home" (o "Aggiungi a Home"). Per i promemoria su iPhone l'app deve essere installata così.
 4. L'icona compare sulla home del telefono e l'app si apre a schermo intero, come un'app vera.
 
 ### Sul computer (Windows, macOS, Linux)
@@ -141,7 +155,7 @@ Lo script si ferma al primo problema e, se va tutto bene, fa il commit. In ordin
 6. **Segreti**: blocca il rilascio se nelle modifiche c'è qualcosa che sembra un token o una chiave.
 7. **Commit** (solo con `-m`), come Luigi Latagliata.
 
-Poi pubblica con `git push origin main`: la pagina si aggiorna in pochi minuti.
+Poi pubblica con `git push origin main`: la pagina si aggiorna in pochi minuti. Aggiorna anche **Novità** in cima a questo README (e `FEATURES` in `js/tour.js` per le funzioni nuove).
 Per provare senza fare il commit: `python tools/release.py` (con `--no-test` salta il test, più veloce).
 
 Serve una volta sola: `python -m pip install playwright` (il test usa il browser Edge già installato, non scarica altro).
