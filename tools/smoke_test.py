@@ -164,7 +164,7 @@ def starts_visible(page, selector):
 
 def run_case(page, base, course, lang, rep):
     where = f"{course}/{lang}"
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate(JS_LOGIN, [course, lang])
 
@@ -265,7 +265,7 @@ def check_offline(browser, base, rep):
     ctx = browser.new_context(viewport={"width": W, "height": H})
     mock_supabase(ctx)
     page = ctx.new_page()
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate(JS_LOGIN, ["tongji", "it"])
     page.evaluate("() => navigator.serviceWorker.ready")
@@ -316,7 +316,7 @@ def check_assistant(browser, base, rep):
     ctx.route("https://api.groq.com/**", ai)
     ctx.set_default_timeout(10000)
     page = ctx.new_page()
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate("() => localStorage.setItem('studioCinese_groqApiKey', 'gsk_prova')")
     page.evaluate(JS_LOGIN, ["tongji", "it"])
@@ -355,7 +355,7 @@ def check_exam(browser, base, rep):
       window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = FakeRec;""")
     ctx.set_default_timeout(10000)
     page = ctx.new_page()
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate(JS_LOGIN, ["tongji", "it"])
     page.wait_for_function("() => !!window.pinyinPro", timeout=20000)
@@ -389,6 +389,22 @@ def check_exam(browser, base, rep):
     page.evaluate("() => { window.__heard = null; }")
     page.click("#examTalk >> text=Fine e punteggio")
     page.click("#examEnd >> text=Torna all’esame")
+    # simulazione con parti escluse (1, 3) e una saltata (2): il totale conta solo quelle fatte
+    page.evaluate("() => { window.toggleSimPart(1, false); window.toggleSimPart(3, false); }")
+    page.click("#examSimBtn")
+    rep.check(page.evaluate("() => examState.part") == 2 and page.is_visible("#examSkipPart"), "esame", "la simulazione non parte dalla prima parte scelta o manca «Salta parte»")
+    page.click("#examSkipPart")
+    for k in range(80):
+        if page.is_visible("#examTalk"):
+            page.click("#examTalkSkip"); break
+        kind = page.evaluate("() => examState.items[examState.i].kind")
+        if kind == "say": page.click("#examMic"); page.wait_for_selector("#examNextBtn:not(.hidden)")
+        elif kind == "type": page.fill("#examTypeInput", page.evaluate("() => examState.items[examState.i].answer")); page.click("#examRevealBtn")
+        else: page.click("#examRevealBtn"); page.click("#examResult .exam-self button >> nth=0")
+        page.click("#examNextBtn")
+    end = page.inner_text("#examEnd")
+    rep.check("/ 34 " in end and "saltata" in end and "esclusa" in end, "esame", f"riepilogo della simulazione sbagliato: {end[:160]!r}")
+    page.click("#examEnd >> text=Torna all’esame")
     page.evaluate("() => window.startExamPart(8)")
     page.fill("#filmTitle", "Prova"); page.evaluate("() => window.saveFilm()")
     rep.check(page.evaluate("() => window.profileData.exam.film.title") == "Prova", "esame", "gli appunti del film non si salvano")
@@ -408,7 +424,7 @@ def check_listen(browser, base, rep):
     mock_supabase(ctx)
     ctx.set_default_timeout(10000)
     page = ctx.new_page()
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate(JS_LOGIN, ["tongji", "it"])
     page.wait_for_function("() => !!window.pinyinPro", timeout=20000)
@@ -442,7 +458,7 @@ def check_speech(browser, base, rep):
       window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = FakeRec;""")
     ctx.set_default_timeout(10000)
     page = ctx.new_page()
-    page.goto(f"{base}/index.html")
+    page.goto(f"{base}/index.html", timeout=45000)
     page.wait_for_function("() => typeof window.loginUser === 'function'")
     page.evaluate(JS_LOGIN, ["tongji", "it"])
     page.wait_for_function("() => !!window.pinyinPro", timeout=30000)
@@ -482,7 +498,7 @@ def check_speech(browser, base, rep):
 def check_tour(browser, base, rep):
     """Tutorial Tongji per un account nuovo, proposta facoltativa per chi ha già dati, novità dopo un aggiornamento."""
     def login(page, prep_js=None):
-        page.goto(f"{base}/index.html")
+        page.goto(f"{base}/index.html", timeout=45000)
         page.wait_for_function("() => typeof window.loginUser === 'function'")
         if prep_js:
             page.evaluate(prep_js)

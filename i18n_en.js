@@ -946,5 +946,16 @@ window.I18N_EN = {
   "Esame": "Exam",
   "🎓 Esame orale": "🎓 Oral exam",
   "Le 8 parti dell’esame con i punti: allenati parte per parte o fai la simulazione.": "The 8 parts of the exam with points: practise part by part or take the mock exam.",
-  "Le 8 parti dell’esame orale con i punti di ognuna: allenati su una parte alla volta (parole, brano, Daily Talk, domande, prezzi e numeri, traduzione, presentazione, film) o fai la simulazione completa.": "The 8 parts of the oral exam with the points for each: practise one part at a time (words, passage, Daily Talk, questions, prices and numbers, translation, presentation, film) or take the full mock exam."
+  "Le 8 parti dell’esame orale con i punti di ognuna: allenati su una parte alla volta (parole, brano, Daily Talk, domande, prezzi e numeri, traduzione, presentazione, film) o fai la simulazione completa.": "The 8 parts of the oral exam with the points for each: practise one part at a time (words, passage, Daily Talk, questions, prices and numbers, translation, presentation, film) or take the full mock exam.",
+  "🎓 Simulazione: parti {list}": "🎓 Mock exam: parts {list}",
+  "{n} parti · {p} punti": "{n} parts · {p} points",
+  "Scegli almeno una parte.": "Choose at least one part.",
+  "saltata": "skipped",
+  "esclusa": "left out",
+  "Simulazione: {a} / {b} punti": "Mock exam: {a} / {b} points",
+  "Simulazione: nessuna parte fatta": "Mock exam: no parts done",
+  "Su 90 punti delle parti 1–7 sarebbe circa {p}.": "Out of the 90 points of parts 1–7 that would be about {p}.",
+  "Parti della simulazione (togli quelle che non vuoi fare)": "Mock exam parts (untick the ones you don't want to do)",
+  "Durante la simulazione puoi anche saltare una parte con «⏭️ Salta parte».": "During the mock exam you can also skip a part with “⏭️ Skip part”.",
+  "⏭️ Salta parte": "⏭️ Skip part"
 };

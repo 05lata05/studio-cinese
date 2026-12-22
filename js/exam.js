@@ -298,6 +298,7 @@ function renderExamItem() {
   const st = examState, it = st.items[st.i], P = EXAM_PARTS[st.part - 1];
   st.revealed = false; st.best = null; st.typed = null;
   $id('examPlayTitle').innerText = (st.sim ? t('Simulazione') + ' · ' : '') + t('Parte {n}', { n: P.id }) + ' · ' + t(P.title);
+  $id('examSkipPart').classList.toggle('hidden', !st.sim);
   $id('examCount').innerText = `${st.i + 1} / ${st.items.length}`;
   let body = '';
   if (it.paragraph) {
@@ -468,11 +469,37 @@ function finishExamPart(part, points, res, sim) {
   show($id('examEnd'));
 }
 
-// ─── Simulazione completa (parti 1-7) ────────────────────────────────────────
+// ─── Simulazione (parti 1-7, si possono escludere o saltare) ─────────────────
+// Le parti da fare si scelgono nella pagina dell'esame (salvate nel profilo); durante la simulazione
+// "⏭️ Salta parte" passa alla successiva. Il totale conta solo le parti fatte.
 let examSim = null;
+const SIM_PARTS = [1, 2, 3, 4, 5, 6, 7];
+const simChosen = () => { const c = examData().simParts; return Array.isArray(c) ? SIM_PARTS.filter(p => c.includes(p)) : SIM_PARTS; };
+window.toggleSimPart = function (p, on) {
+  const set = new Set(simChosen());
+  if (on) set.add(p); else set.delete(p);
+  examData().simParts = SIM_PARTS.filter(x => set.has(x)); saveExam(); renderSimInfo();
+};
+function renderSimInfo() {
+  const chosen = simChosen(), max = chosen.reduce((s, p) => s + EXAM_PARTS[p - 1].pts, 0);
+  const btn = $id('examSimBtn'); if (!btn) return;
+  document.querySelectorAll('#examSimPicks input').forEach((el, k) => { el.checked = chosen.includes(SIM_PARTS[k]); });
+  btn.innerText = chosen.length === 7 ? t('🎓 Simulazione completa (parti 1–7)') : t('🎓 Simulazione: parti {list}', { list: chosen.join(', ') || '—' });
+  btn.disabled = !chosen.length;
+  $id('examSimMax').innerText = chosen.length ? t('{n} parti · {p} punti', { n: chosen.length, p: max }) : t('Scegli almeno una parte.');
+}
 window.startExamSim = function () {
   if (!window.currentUser) { window.showToast('Devi prima loggarti!', 'error'); return; }
-  examSim = { order: [1, 2, 3, 4, 5, 6, 7], k: -1, scores: {} };
+  const order = simChosen();
+  if (!order.length) { window.showToast('Scegli almeno una parte.', 'info'); return; }
+  examSim = { order, k: -1, scores: {}, skipped: [] };
+  nextSimPart();
+};
+window.skipExamPart = function () {
+  const sim = examSim; if (!sim) return;
+  if (examRec && examListening) { try { examRec.abort(); } catch (e) { /* già fermo */ } }
+  sim.skipped.push(sim.order[sim.k]);
+  examState = null;
   nextSimPart();
 };
 function nextSimPart() {
@@ -480,12 +507,15 @@ function nextSimPart() {
   sim.k++;
   if (sim.k < sim.order.length) { window.startExamPart(sim.order[sim.k], { sim }); return; }
   examSim = null;
-  const tot = Object.values(sim.scores).reduce((a, b) => a + b, 0);
+  const done = sim.order.filter(p => sim.scores[p] != null);
+  const tot = done.reduce((a, p) => a + sim.scores[p], 0), max = done.reduce((a, p) => a + EXAM_PARTS[p - 1].pts, 0);
+  const cell = p => sim.scores[p] != null ? `${fmtPts(sim.scores[p])} / ${EXAM_PARTS[p - 1].pts}` : sim.skipped.includes(p) ? t('saltata') : t('esclusa');
   hide($id('examPlay')); hide($id('examTalk'));
   $id('examEnd').innerHTML = `
-    <p class="speak-end-score">${t('Simulazione: {a} / 90 punti', { a: fmtPts(tot) })}</p>
-    <table class="exam-table"><tbody>${sim.order.map(p => `<tr><td>${p}</td><td>${escHtml(t(EXAM_PARTS[p - 1].title))}</td><td>${fmtPts(sim.scores[p] || 0)} / ${EXAM_PARTS[p - 1].pts}</td></tr>`).join('')}
-      <tr><td>8</td><td>${escHtml(t('Compito sul film'))}</td><td>${t('a casa')} / 10</td></tr></tbody></table>
+    <p class="speak-end-score">${done.length ? t('Simulazione: {a} / {b} punti', { a: fmtPts(tot), b: max }) : t('Simulazione: nessuna parte fatta')}</p>
+    <table class="exam-table"><tbody>${SIM_PARTS.map(p => `<tr class="${sim.scores[p] != null ? '' : 'exam-row-off'}"><td>${p}</td><td>${escHtml(t(EXAM_PARTS[p - 1].title))}</td><td>${cell(p)}</td></tr>`).join('')}
+      <tr class="exam-row-off"><td>8</td><td>${escHtml(t('Compito sul film'))}</td><td>${t('a casa')}</td></tr></tbody></table>
+    ${max && max < 90 ? `<p class="exam-note">${t('Su 90 punti delle parti 1–7 sarebbe circa {p}.', { p: fmtPts(tot / max * 90) })}</p>` : ''}
     <p class="exam-note">${t('È una stima per allenarti: il voto vero lo dà la professoressa.')}</p>
     <div class="speak-end-btns"><button type="button" class="speak-btn speak-btn-primary" onclick="window.endExam()">${t('Torna all’esame')}</button></div>`;
   show($id('examEnd'));
@@ -503,6 +533,7 @@ function openExamTalk(sim) {
   $id('examTalkText').value = e.talk.text || '';
   $id('examTalkTitle').innerText = (sim ? t('Simulazione') + ' · ' : '') + t('Parte {n}', { n: 7 }) + ' · ' + t('Breve presentazione');
   $id('examTalkMic').classList.toggle('hidden', !SpeechRec);
+  $id('examTalkSkip').classList.toggle('hidden', !sim);
   $id('examTalkNoMic').classList.toggle('hidden', !!SpeechRec);
   renderTalkStarters(); renderTalkRec();
 }
@@ -627,6 +658,9 @@ function renderExamHome() {
     </div>`;
   }).join('');
   const tot = EXAM_PARTS.reduce((s, P) => s + (e.best[P.id] || 0), 0);
+  const chosen = simChosen();
+  $id('examSimPicks').innerHTML = SIM_PARTS.map(p => `<label class="exam-pick"><input type="checkbox" ${chosen.includes(p) ? 'checked' : ''} onchange="window.toggleSimPart(${p}, this.checked)"><span>${p}</span></label>`).join('');
+  renderSimInfo();
   $id('examSummary').innerText = Object.keys(e.best).length ? t('Somma dei tuoi punteggi migliori: {a} / 100', { a: fmtPts(tot) }) : '';
   $id('examMicNote').innerText = SpeechRec ? t('Le parti orali usano il riconoscimento vocale del browser (serve la connessione). Se capisce male, correggi il voto dopo aver visto la soluzione.')
     : t('Questo browser non ha il riconoscimento vocale: di’ le risposte ad alta voce, guarda la soluzione e datti il voto (su iPhone il riconoscimento funziona in Safari).');

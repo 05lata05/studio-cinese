@@ -591,3 +591,16 @@ html.dark .exam-place { background:rgba(120,120,128,.3); color:#F5F5F7; }
 html.dark .exam-solution { background:rgba(10,132,255,.12); }
 html.dark .exam-table td { border-color:rgba(255,255,255,.08); }
 #sec-exam .hidden { display:none !important; }
+.exam-sim-box { background:rgba(0,122,255,.06); border-radius:1.1rem; padding:.9rem 1rem; margin-top:1rem; }
+.exam-picks { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.5rem; }
+.exam-pick { position:relative; }
+.exam-pick input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+.exam-pick span { display:flex; align-items:center; justify-content:center; width:2.6rem; height:2.6rem; border-radius:.8rem; font-weight:800; background:rgba(120,120,128,.15); color:#86868B; text-decoration:line-through; }
+.exam-pick input:checked + span { background:#007AFF; color:#fff; text-decoration:none; }
+.exam-pick input:focus-visible + span { outline:2px solid #007AFF; outline-offset:2px; }
+.exam-sim-box .speak-start { margin-top:.6rem; }
+.exam-top-btns { display:flex; gap:.4rem; flex-shrink:0; }
+.exam-row-off td { color:#86868B; font-weight:500 !important; }
+html.dark .exam-sim-box { background:rgba(10,132,255,.12); }
+html.dark .exam-pick span { background:rgba(120,120,128,.3); color:#A1A1A6; }
+html.dark .exam-pick input:checked + span { background:#0A84FF; color:#fff; }

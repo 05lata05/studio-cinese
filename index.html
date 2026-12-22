@@ -364,14 +364,20 @@
         <p class="speak-intro">Le 8 parti dell’esame orale, con i punti di ognuna (100 in tutto). Allenati su una parte alla volta o fai la simulazione completa. I punti sono una stima per allenarti.</p>
         <div class="speak-field"><span>Lezioni dell’esame</span>
           <div class="speak-range"><select id="examFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('examTo').dataset.set = '1'"></select><span>→</span><select id="examTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'"></select></div></div>
-        <button type="button" onclick="window.startExamSim()" class="speak-btn speak-btn-primary speak-start">🎓 Simulazione completa (parti 1–7)</button>
+        <div class="exam-sim-box">
+          <p class="exam-sol-label">Parti della simulazione (togli quelle che non vuoi fare)</p>
+          <div id="examSimPicks" class="exam-picks"></div>
+          <p id="examSimMax" class="exam-part-what"></p>
+          <button type="button" id="examSimBtn" onclick="window.startExamSim()" class="speak-btn speak-btn-primary speak-start">🎓 Simulazione completa (parti 1–7)</button>
+          <p class="exam-part-what">Durante la simulazione puoi anche saltare una parte con «⏭️ Salta parte».</p>
+        </div>
         <p id="examSummary" class="exam-summary"></p>
         <div id="examParts" class="exam-parts"></div>
         <p class="exam-note">* Per la parte 7 i punti non sono indicati: 10 è una stima. Daily Talk usa sempre le lezioni 1–3.</p>
         <p id="examMicNote" class="speak-note"></p>
       </div>
       <div id="examPlay" class="hidden">
-        <div class="speak-top"><span id="examPlayTitle" class="exam-play-title"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></div>
+        <div class="speak-top"><span id="examPlayTitle" class="exam-play-title"></span><span class="exam-top-btns"><button type="button" id="examSkipPart" class="speak-btn speak-btn-small hidden" onclick="window.skipExamPart()">⏭️ Salta parte</button><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></span></div>
         <p id="examCount" class="speak-count"></p>
         <div class="speak-card">
           <div id="examPrompt"></div>
@@ -385,7 +391,7 @@
         <button type="button" id="examNextBtn" class="speak-btn speak-btn-primary speak-next hidden" onclick="window.examNext()">Avanti →</button>
       </div>
       <div id="examTalk" class="hidden">
-        <div class="speak-top"><span id="examTalkTitle" class="exam-play-title"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></div>
+        <div class="speak-top"><span id="examTalkTitle" class="exam-play-title"></span><span class="exam-top-btns"><button type="button" id="examTalkSkip" class="speak-btn speak-btn-small hidden" onclick="window.skipExamPart()">⏭️ Salta parte</button><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></span></div>
         <label class="speak-field"><span>Tema</span><select id="examTalkTopic" class="glass-input" onchange="window.renderTalkStarters(); window.saveTalkText()"></select></label>
         <div id="examTalkStarters" class="exam-starters"></div>
         <label class="speak-field"><span>Il tuo testo (almeno 5 frasi; si salva da solo)</span>
