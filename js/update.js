@@ -14,7 +14,7 @@
   let reg = null, pending = false, lastCheck = 0;
 
   const busy = () => (window.megaQuizState && window.megaQuizState.active) || (window.fcQuizState && window.fcQuizState.active) ||
-    (typeof listenState !== 'undefined' && !!listenState) || (typeof speakState !== 'undefined' && !!speakState);
+    (typeof listenState !== 'undefined' && !!listenState) || (typeof speakState !== 'undefined' && !!speakState) || (typeof examState !== 'undefined' && !!examState);
   const check = () => {
     if (!reg) return Promise.resolve();
     lastCheck = Date.now();

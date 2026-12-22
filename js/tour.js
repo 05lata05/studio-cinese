@@ -22,9 +22,10 @@ const FEATURES = [
   { v: 3, id: 'aggiornamenti', sec: 'sec-backup', title: 'Aggiornamenti automatici', text: 'L’app si aggiorna da sola quando la apri (mai durante un quiz). In Account e backup vedi la versione che hai e puoi controllare se ce n’è una nuova.' },
   // Versione 4: ascolto e audio offline
   { v: 4, id: 'ascolto', sec: 'sec-listen', title: 'Ascolto (beta)', text: 'Senti una parola o una frase senza vederla scritta e riconosci i toni, il significato della parola o quello della frase.' },
+  { v: 5, id: 'esame', sec: 'sec-exam', course: 'tongji', title: 'Esame orale', text: 'Le 8 parti dell’esame orale con i punti di ognuna: allenati su una parte alla volta (parole, brano, Daily Talk, domande, prezzi e numeri, traduzione, presentazione, film) o fai la simulazione completa.' },
   { v: 4, id: 'audio-offline', sec: 'sec-backup', title: 'Audio offline', text: 'In Account e backup puoi scaricare tutto l’audio sul telefono (circa 25 MB): così funziona tutto anche senza connessione.' }
 ];
-const FEATURES_VERSION = 4;
+const FEATURES_VERSION = 5;
 
 // Giro della home del tutorial Tongji (un passo per riquadro)
 const TOUR_TILES = [
@@ -32,6 +33,7 @@ const TOUR_TILES = [
   { sec: 'sec-lessons', title: '📖 Lezioni del corso', text: 'Le 25 lezioni del libro: vocaboli, grammatica, dialogo e lettura, con l’audio di ogni frase.' },
   { sec: 'sec-flash', title: '🗂️ Flashcards', text: 'Memory con le carte: scegli le lezioni e segna se sapevi la parola. Puoi anche sfogliarle una alla volta.' },
   { sec: 'sec-mega-quiz', title: '📝 Mega-Quiz', text: 'Esercizi di ogni tipo sulle lezioni che scegli (es. dalla 1 alla 4): completamento, frasi da riordinare, domande, ascolto.' },
+  { sec: 'sec-exam', title: '🎓 Esame orale', text: 'Le 8 parti dell’esame con i punti: allenati parte per parte o fai la simulazione.' },
   { sec: 'sec-speak', title: '🎤 Pronuncia (beta)', text: 'Leggi ad alta voce: l’app ti dice quali sillabe e quali toni erano giusti.' },
   { sec: 'sec-listen', title: '👂 Ascolto (beta)', text: 'Ascolta senza leggere: riconosci i toni e il significato di parole e frasi.' },
   { sec: 'sec-writer', title: '✍️ Tratti e dettato', text: 'L’ordine dei tratti di ogni carattere e il dettato, a mano o con la tastiera cinese.' },

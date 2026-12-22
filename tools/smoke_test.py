@@ -341,6 +341,60 @@ def check_assistant(browser, base, rep):
     ctx.close()
 
 
+def check_exam(browser, base, rep):
+    """Esame orale (Tongji): con un riconoscimento vocale simulato che dice la risposta giusta, le parti 1-6 danno
+    (quasi) tutti i punti; i numeri in cinese, i prezzi e le cifre capite dal telefono si convertono bene; la parte 7
+    conta le frasi; gli appunti del film si salvano."""
+    ctx = browser.new_context(viewport={"width": W, "height": H}, service_workers="block")
+    mock_supabase(ctx)
+    ctx.add_init_script("""window.__heard = null;
+      class FakeRec { start() { setTimeout(() => {
+        const st = window.__exam && window.__exam(), it = st && st.items && st.items[st.i];
+        const t = window.__heard != null ? window.__heard : (it ? (it.custom ? it.answer : it.targets[0]) : '');
+        this.onresult && this.onresult({ results: [[{ transcript: t }]] }); this.onend && this.onend(); }, 50); } stop() {} abort() {} }
+      window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = FakeRec;""")
+    ctx.set_default_timeout(10000)
+    page = ctx.new_page()
+    page.goto(f"{base}/index.html")
+    page.wait_for_function("() => typeof window.loginUser === 'function'")
+    page.evaluate(JS_LOGIN, ["tongji", "it"])
+    page.wait_for_function("() => !!window.pinyinPro", timeout=20000)
+    page.evaluate("""() => { window.__exam = () => examState; window.courseSettings.currentLesson = 14;
+      examData().me = { name: '路易吉', country: '意大利', age: '20', bm: '5', bd: '3' }; }""")
+    conv = page.evaluate("""() => [intZh(105), intZh(1020), intZh(15), heardToHan('23块5'), heardToHan('3:20'), parsePrice('三十五块八'),
+      parsePrice('35,8'), zhNumbers('我今年20岁').join(), digitsOf('幺三八12')]""")
+    rep.check(conv == ["一百零五", "一千零二十", "十五", "二十三块五", "三点二十分", 35.8, 35.8, "20", "13812"], "esame", f"conversione dei numeri sbagliata: {conv}")
+    page.evaluate("() => window.showView('sec-exam')")
+    page.wait_for_timeout(300)
+    rep.check(page.evaluate("() => document.querySelectorAll('#examParts .exam-part').length") == 8, "esame", "non ci sono le 8 parti dell'esame")
+    for part, full in [(1, 10), (2, 6), (3, 30), (4, 10), (5, 10), (6, 14)]:
+        page.evaluate(f"() => window.startExamPart({part})")
+        n = page.evaluate("() => examState.items.length")
+        for i in range(n):
+            kind = page.evaluate("() => examState.items[examState.i].kind")
+            if kind == "say":
+                page.click("#examMic"); page.wait_for_selector("#examNextBtn:not(.hidden)")
+            elif kind == "type":
+                page.fill("#examTypeInput", page.evaluate("() => examState.items[examState.i].answer")); page.click("#examRevealBtn")
+            else:
+                page.click("#examRevealBtn"); page.click("#examResult .exam-self button >> nth=0")
+            page.click("#examNextBtn")
+        got = page.evaluate(f"() => examData().last[{part}]")
+        rep.check(got is not None and got >= full * 0.9, "esame", f"parte {part}: risposte giuste ma solo {got} punti su {full}")
+        page.click("#examEnd >> text=Torna all’esame")
+    page.evaluate("() => window.startExamPart(7)")
+    for s in ["大家好", "我叫路易吉", "我是意大利人", "我今年20岁", "我在中国学习汉语"]:
+        page.evaluate(f"() => {{ window.__heard = '{s}'; }}"); page.click("#examTalkMic"); page.wait_for_timeout(150)
+    rep.check(page.evaluate("() => talkPoints().n") == 5, "esame", "la presentazione non conta 5 frasi")
+    page.evaluate("() => { window.__heard = null; }")
+    page.click("#examTalk >> text=Fine e punteggio")
+    page.click("#examEnd >> text=Torna all’esame")
+    page.evaluate("() => window.startExamPart(8)")
+    page.fill("#filmTitle", "Prova"); page.evaluate("() => window.saveFilm()")
+    rep.check(page.evaluate("() => window.profileData.exam.film.title") == "Prova", "esame", "gli appunti del film non si salvano")
+    ctx.close()
+
+
 def check_listen(browser, base, rep):
     """Ascolto (beta): ogni tipo di esercizio ha elementi con l'audio registrato, le opzioni contengono la risposta giusta,
     rispondere mostra la soluzione e a fine sessione va nello storico. Audio offline: stessa cache del service worker."""
@@ -527,6 +581,10 @@ def main():
             check_speech(browser, base, rep)
         except Exception as e:
             rep.fails.append(f"[pronuncia/audio] il test si è interrotto: {str(e).splitlines()[0]}")
+        try:
+            check_exam(browser, base, rep)
+        except Exception as e:
+            rep.fails.append(f"[esame] il test si è interrotto: {str(e).splitlines()[0]}")
         try:
             check_listen(browser, base, rep)
         except Exception as e:

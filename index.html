@@ -353,6 +353,75 @@
     </div>
   </section>
 
+  <!-- ESAME ORALE (js/exam.js, solo Tongji) -->
+  <section class="glass-panel rounded-3xl overflow-hidden">
+    <div onclick="window.toggleSection('sec-exam', 'icon-exam')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
+      <h2 class="text-2xl font-bold tracking-tight text-apple-text flex items-center gap-3"><span class="text-2xl">🎓</span> Esame orale</h2>
+      <span id="icon-exam" class="accordion-icon text-xl text-apple-textsec transform -rotate-90">▼</span>
+    </div>
+    <div id="sec-exam" class="p-6 hidden">
+      <div id="examHome">
+        <p class="speak-intro">Le 8 parti dell’esame orale, con i punti di ognuna (100 in tutto). Allenati su una parte alla volta o fai la simulazione completa. I punti sono una stima per allenarti.</p>
+        <div class="speak-field"><span>Lezioni dell’esame</span>
+          <div class="speak-range"><select id="examFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('examTo').dataset.set = '1'"></select><span>→</span><select id="examTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'"></select></div></div>
+        <button type="button" onclick="window.startExamSim()" class="speak-btn speak-btn-primary speak-start">🎓 Simulazione completa (parti 1–7)</button>
+        <p id="examSummary" class="exam-summary"></p>
+        <div id="examParts" class="exam-parts"></div>
+        <p class="exam-note">* Per la parte 7 i punti non sono indicati: 10 è una stima. Daily Talk usa sempre le lezioni 1–3.</p>
+        <p id="examMicNote" class="speak-note"></p>
+      </div>
+      <div id="examPlay" class="hidden">
+        <div class="speak-top"><span id="examPlayTitle" class="exam-play-title"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></div>
+        <p id="examCount" class="speak-count"></p>
+        <div class="speak-card">
+          <div id="examPrompt"></div>
+          <div id="examTools" class="speak-card-btns"></div>
+          <div id="examTypeRow" class="exam-type-row hidden"><input id="examTypeInput" class="glass-input" autocomplete="off" aria-label="La tua risposta" onkeydown="if (event.key === 'Enter') window.examReveal()"></div>
+        </div>
+        <button type="button" id="examMic" class="speak-mic" onclick="window.examMicTap()" aria-label="Microfono: parla" aria-pressed="false">🎤</button>
+        <p id="examHint" class="speak-hint" aria-live="polite"></p>
+        <button type="button" id="examRevealBtn" class="speak-btn exam-reveal" onclick="window.examReveal()">Mostra la soluzione</button>
+        <div id="examResult" aria-live="polite"></div>
+        <button type="button" id="examNextBtn" class="speak-btn speak-btn-primary speak-next hidden" onclick="window.examNext()">Avanti →</button>
+      </div>
+      <div id="examTalk" class="hidden">
+        <div class="speak-top"><span id="examTalkTitle" class="exam-play-title"></span><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Termina</button></div>
+        <label class="speak-field"><span>Tema</span><select id="examTalkTopic" class="glass-input" onchange="window.renderTalkStarters(); window.saveTalkText()"></select></label>
+        <div id="examTalkStarters" class="exam-starters"></div>
+        <label class="speak-field"><span>Il tuo testo (almeno 5 frasi; si salva da solo)</span>
+          <textarea id="examTalkText" class="glass-input exam-ta" rows="6" lang="zh-CN" oninput="window.saveTalkText()" placeholder="大家好！我叫……"></textarea></label>
+        <div class="exam-part-btns">
+          <button type="button" class="speak-btn" onclick="window.listenTalkText()">🔊 Ascolta il testo</button>
+          <button type="button" class="speak-btn" onclick="window.talkAiCheck()">✨ Correggi con l’AI</button>
+        </div>
+        <div id="examTalkAi" class="exam-ai hidden" aria-live="polite"></div>
+        <p class="exam-sol-label exam-talk-head">Prova a voce</p>
+        <button type="button" id="examTalkMic" class="speak-mic" onclick="window.talkMic()" aria-label="Microfono: di’ una frase">🎤</button>
+        <p id="examTalkHint" class="speak-hint" aria-live="polite">Tocca il microfono e di’ una frase alla volta</p>
+        <p id="examTalkNoMic" class="speak-note hidden">Senza riconoscimento vocale: presenta ad alta voce e datti un voto qui sotto.</p>
+        <ol id="examTalkList" class="exam-talk-list"></ol>
+        <p id="examTalkInfo" class="exam-part-what"></p>
+        <div class="exam-part-btns">
+          <button type="button" id="examTalkUndo" class="speak-btn speak-btn-small hidden" onclick="window.talkUndo()">↩️ Togli l’ultima</button>
+          <button type="button" class="speak-btn speak-btn-primary" onclick="window.finishTalk()">Fine e punteggio</button>
+        </div>
+        <div class="exam-self"><span>Oppure datti un voto:</span>
+          <button type="button" onclick="window.finishTalk(10)">10</button><button type="button" onclick="window.finishTalk(7)">7</button><button type="button" onclick="window.finishTalk(5)">5</button><button type="button" onclick="window.finishTalk(3)">3</button></div>
+      </div>
+      <div id="examFilm" class="hidden">
+        <div class="speak-top"><span class="exam-play-title">Parte 8 · Compito sul film</span><button type="button" class="speak-btn speak-btn-small" onclick="window.endExam()">Indietro</button></div>
+        <p class="speak-intro">Guarda il film fuori dalla lezione e prendi appunti qui (si salvano da soli nel tuo account).</p>
+        <label class="speak-field"><span>Film</span><input id="filmTitle" class="glass-input" oninput="window.saveFilm()"></label>
+        <label class="speak-field"><span>Espressioni note che hai riconosciuto (una per riga)</span><textarea id="filmPhrases" class="glass-input exam-ta" rows="4" lang="zh-CN" oninput="window.saveFilm()" placeholder="谢谢！"></textarea></label>
+        <label class="speak-field"><span>Parole nuove (una per riga: cinese | pinyin | significato)</span><textarea id="filmWords" class="glass-input exam-ta" rows="4" lang="zh-CN" oninput="window.saveFilm()" placeholder="电影 | diànyǐng | film"></textarea></label>
+        <button type="button" class="speak-btn" onclick="window.filmAddWords()">➕ Aggiungi le parole nuove ai miei vocaboli</button>
+        <label class="speak-field"><span>In inglese: impressione e emozioni che il film ti ha dato</span><textarea id="filmEnglish" class="glass-input exam-ta" rows="6" lang="en" oninput="window.saveFilm()" placeholder="I watched… It made me feel…"></textarea></label>
+        <ul id="filmInfo" class="exam-film-info"></ul>
+      </div>
+      <div id="examEnd" class="speak-end hidden"></div>
+    </div>
+  </section>
+
   <!-- CLASSIFICHE -->
   <section class="glass-panel rounded-3xl overflow-hidden">
     <div onclick="window.toggleSection('sec-ranking', 'icon-ranking')" class="accordion-header p-6 flex justify-between items-center border-b border-white/40">
@@ -921,6 +990,7 @@
 <script src="js/speak.js"></script>
 <script src="js/listen.js"></script>
 <script src="js/audio-offline.js"></script>
+<script src="js/exam.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/tour.js"></script>

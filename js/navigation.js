@@ -10,6 +10,7 @@ const HOME_VIEWS = [
   { sec: 'sec-lessons',   icon: 'icon-lessons',   emoji: '📖', title: 'Lezioni del corso',     desc: 'Vocaboli, grammatica e testi di ogni lezione', tongji: true },
   { sec: 'sec-mega-quiz', icon: 'icon-mega-quiz', emoji: '📝', title: 'Mega-Quiz Interattivo', desc: 'Grammatica, frasi, letture' },
   { sec: 'sec-flash',     icon: 'icon-flash',     emoji: '🗂️', title: 'Flashcards',            desc: 'Memory e carte da sfogliare' },
+  { sec: 'sec-exam',      icon: 'icon-exam',      emoji: '🎓', title: 'Esame orale',           desc: 'Le 8 parti dell’esame, con i punti', tongji: true },
   { sec: 'sec-speak',     icon: 'icon-speak',     emoji: '🎤', title: 'Pronuncia (beta)',      desc: 'Leggi ad alta voce, l’app controlla i toni' },
   { sec: 'sec-listen',    icon: 'icon-listen',    emoji: '👂', title: 'Ascolto (beta)',        desc: 'Senti e riconosci toni, parole e frasi' },
   { sec: 'sec-table',     icon: 'icon-table',     emoji: '📚', title: 'Tabella Vocaboli',      desc: 'Cerca e ascolta le parole' },

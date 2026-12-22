@@ -116,7 +116,17 @@ function mergeProfile(a = {}, b = {}) {
   // tour: tutorial e novità già visti (js/tour.js): si tiene il "più avanti" dei due dispositivi
   const ta = a.tour || {}, tb = b.tour || {};
   const tour = { v: Math.max(ta.v || 0, tb.v || 0), tongji: ta.tongji === 'done' || tb.tongji === 'done' ? 'done' : (ta.tongji || tb.tongji || '') };
-  return { goal: (useB ? b.goal : a.goal) || 20, goalT: Math.max(a.goalT || 0, b.goalT || 0), days: mergeDevices(a.days, b.days, daysSize), tour };
+  // exam: dati dell'esame orale (js/exam.js): vince il più recente, i punteggi migliori si uniscono
+  const ea = a.exam, eb = b.exam;
+  let exam = ea || eb;
+  if (ea && eb) {
+    exam = { ...((eb.t || 0) > (ea.t || 0) ? eb : ea) };
+    exam.best = { ...(ea.best || {}) };
+    Object.entries(eb.best || {}).forEach(([k, v]) => { exam.best[k] = Math.max(exam.best[k] || 0, v); });
+  }
+  const out = { goal: (useB ? b.goal : a.goal) || 20, goalT: Math.max(a.goalT || 0, b.goalT || 0), days: mergeDevices(a.days, b.days, daysSize), tour };
+  if (exam) out.exam = exam;
+  return out;
 }
 
 function writeSnapshot(snap) {
