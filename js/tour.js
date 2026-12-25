@@ -23,9 +23,11 @@ const FEATURES = [
   // Versione 4: ascolto e audio offline
   { v: 4, id: 'ascolto', sec: 'sec-listen', title: 'Ascolto (beta)', text: 'Senti una parola o una frase senza vederla scritta e riconosci i toni, il significato della parola o quello della frase.' },
   { v: 5, id: 'esame', sec: 'sec-exam', course: 'tongji', title: 'Esame orale', text: 'Le 8 parti dell’esame orale con i punti di ognuna: allenati su una parte alla volta (parole, brano, Daily Talk, domande, prezzi e numeri, traduzione, presentazione, film) o fai la simulazione completa.' },
-  { v: 4, id: 'audio-offline', sec: 'sec-backup', title: 'Audio offline', text: 'In Account e backup puoi scaricare tutto l’audio sul telefono (circa 25 MB): così funziona tutto anche senza connessione.' }
+  { v: 4, id: 'audio-offline', sec: 'sec-backup', title: 'Audio offline', text: 'In Account e backup puoi scaricare tutto l’audio sul telefono (circa 25 MB): così funziona tutto anche senza connessione.' },
+  // Versione 6: parole dell'esame
+  { v: 6, id: 'parole-esame', sec: 'sec-exam', course: 'tongji', title: 'Parole dell’esame', text: 'In Esame orale puoi fare flashcard e quiz solo con le parole delle lezioni d’esame, o con le espressioni del Daily Talk.' }
 ];
-const FEATURES_VERSION = 5;
+const FEATURES_VERSION = 6;
 
 // Giro della home del tutorial Tongji (un passo per riquadro)
 const TOUR_TILES = [

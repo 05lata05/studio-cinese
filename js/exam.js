@@ -636,6 +636,71 @@ window.filmAddWords = function () {
   window.showToast(t('Aggiunte {n} parole ai tuoi vocaboli: le trovi nelle flashcard e nel ripasso.', { n: added }), 'success');
 };
 
+// ─── Parole dell'esame: flashcard e quiz ─────────────────────────────────────
+// Vocaboli delle lezioni scelte in alto (o le espressioni del Daily Talk). Le flashcard sono il Memory (js/flashcards.js),
+// il quiz è il Mega-Quiz (js/megaquiz.js): risposte, ripasso dilazionato e statistiche funzionano come sempre.
+const examBare = s => String(s || '').replace(/[^㐀-鿿]/g, '');
+function examWords(which) {
+  const all = window.getCombinedVocab().filter(v => typeof v.lesson === 'number');
+  if (which === 'daily') { // la parola del vocabolario, se c'è, così conta nello stesso ripasso
+    return examDaily().map(d => all.find(v => examBare(v.zh) === examBare(d[0])) || { zh: d[0], py: d[1], it: d[2], en: d[3] || d[2], cat: 'Espressioni' });
+  }
+  const words = all.filter(v => inExamRange(v.lesson));
+  if (which === 'base') return words.filter(v => !v.sup);
+  if (which === 'learning') return words.filter(v => wordStatus(wkey(v)) === 'learning');
+  if (which === 'new') return words.filter(v => !['known', 'learning'].includes(wordStatus(wkey(v))));
+  return words;
+}
+window.renderExamWords = function () {
+  if (!$id('examWordsInfo') || !$id('examTo').options.length) return;
+  window.calculateWordStats();
+  const words = examWords($id('examWordsSet').value), n = st => words.filter(v => wordStatus(wkey(v)) === st).length;
+  $id('examWordsInfo').innerText = t('{n} parole · {k} sapute · {l} da ripassare', { n: words.length, k: n('known'), l: n('learning') });
+  $id('examWordsFlash').disabled = $id('examWordsQuiz').disabled = !words.length;
+};
+function pickExamWords() {
+  if (!window.currentUser) { window.showToast('Devi prima loggarti!', 'error'); return []; }
+  const amount = $id('examWordsAmount').value, words = shuffle([...examWords($id('examWordsSet').value)]);
+  if (!words.length) window.showToast('Nessuna parola per questa scelta.', 'info');
+  return amount === 'all' ? words : words.slice(0, parseInt(amount));
+}
+const examWordsLabel = () => {
+  if ($id('examWordsSet').value === 'daily') return 'Parole dell’esame · Daily Talk';
+  const [a, b] = examRange(); return `Parole dell’esame · L${a}${b !== a ? '–' + b : ''}`;
+};
+window.startExamFlash = function () {
+  const words = pickExamWords(); if (!words.length) return;
+  const label = examWordsLabel();
+  $id('fcQuizMode').value = $id('examFlashMode').value;
+  openSection('sec-flash', 'icon-flash');
+  window.startFlashcardQuiz(false, words, label);
+};
+function examWordQuestion(v, type, pool) {
+  const nat = getNativeString, m = nat(v), k = wkey(v), base = { les: v.lesson, vkey: k };
+  const meaning = t('{zh} ({py}) significa "{m}".', { zh: v.zh, py: v.py, m });
+  if (type === 'mix') type = ['zh', 'nat', 'py', 'listen'][Math.floor(Math.random() * 4)];
+  if (type === 'py') {
+    const wrong = toneDistractors(v.py);
+    if (wrong.length === 3) return { ...base, c: 'Pinyin e toni', q: { it: `${t('Pinyin e toni: come si legge "{zh}"?', { zh: v.zh })}\n(${m})` }, ...mcOptions([v.py, ...wrong]),
+      e: { it: t('{zh} si legge {py}.', { zh: v.zh, py: v.py }) }, pyHint: null, audioText: v.zh };
+    type = 'zh'; // parola senza abbastanza varianti di tono
+  }
+  if (type === 'nat') return { ...base, c: 'Traduzione Mix', q: { it: t('Come si dice in cinese: "{m}"?', { m }) }, ...mcOptions([v.zh, ...pickDistractors(v, pool, getZh)]),
+    e: { it: `"${m}" = ${v.zh} (${v.py}).` }, pyHint: null, audioText: '' };
+  if (type === 'listen') return { ...base, c: 'Ascolto', q: { it: t('Ascolto: premi 🔊 (in alto a destra) e scegli il significato giusto.') }, ...mcOptions([m, ...pickDistractors(v, pool, nat)]),
+    e: { it: t('Hai sentito {zh} ({py}) = "{m}".', { zh: v.zh, py: v.py, m }) }, pyHint: v.py, audioText: v.zh, autoPlay: true };
+  return { ...base, c: 'Traduzione Mix', q: { it: `${t('Traduzione')}: "${v.zh}"` }, ...mcOptions([m, ...pickDistractors(v, pool, nat)]), e: { it: meaning }, pyHint: v.py, audioText: v.zh };
+}
+window.startExamQuiz = function () {
+  const words = pickExamWords(); if (!words.length) return;
+  const all = window.getCombinedVocab().filter(v => typeof v.lesson === 'number'), near = all.filter(v => inExamRange(v.lesson));
+  const pool = near.length >= 12 ? near : all, type = $id('examQuizType').value, label = examWordsLabel();
+  const questions = words.map(v => examWordQuestion(v, type, pool));
+  openSection('sec-mega-quiz', 'icon-mega-quiz');
+  startMegaQuizWith(questions, label);
+  window.scrollTo(0, 0);
+};
+
 // ─── Pagina iniziale dell'esame ──────────────────────────────────────────────
 function renderExamHome() {
   const box = $id('examParts'); if (!box) return;
@@ -660,7 +725,7 @@ function renderExamHome() {
   const tot = EXAM_PARTS.reduce((s, P) => s + (e.best[P.id] || 0), 0);
   const chosen = simChosen();
   $id('examSimPicks').innerHTML = SIM_PARTS.map(p => `<label class="exam-pick"><input type="checkbox" ${chosen.includes(p) ? 'checked' : ''} onchange="window.toggleSimPart(${p}, this.checked)"><span>${p}</span></label>`).join('');
-  renderSimInfo();
+  renderSimInfo(); window.renderExamWords();
   $id('examSummary').innerText = Object.keys(e.best).length ? t('Somma dei tuoi punteggi migliori: {a} / 100', { a: fmtPts(tot) }) : '';
   $id('examMicNote').innerText = SpeechRec ? t('Le parti orali usano il riconoscimento vocale del browser (serve la connessione). Se capisce male, correggi il voto dopo aver visto la soluzione.')
     : t('Questo browser non ha il riconoscimento vocale: di’ le risposte ad alta voce, guarda la soluzione e datti il voto (su iPhone il riconoscimento funziona in Safari).');

@@ -363,13 +363,31 @@
       <div id="examHome">
         <p class="speak-intro">Le 8 parti dell’esame orale, con i punti di ognuna (100 in tutto). Allenati su una parte alla volta o fai la simulazione completa. I punti sono una stima per allenarti.</p>
         <div class="speak-field"><span>Lezioni dell’esame</span>
-          <div class="speak-range"><select id="examFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('examTo').dataset.set = '1'"></select><span>→</span><select id="examTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'"></select></div></div>
+          <div class="speak-range"><select id="examFrom" class="glass-input" aria-label="Dalla lezione" onchange="$id('examTo').dataset.set = '1'; window.renderExamWords()"></select><span>→</span><select id="examTo" class="glass-input" aria-label="Alla lezione" onchange="this.dataset.set = '1'; window.renderExamWords()"></select></div></div>
         <div class="exam-sim-box">
           <p class="exam-sol-label">Parti della simulazione (togli quelle che non vuoi fare)</p>
           <div id="examSimPicks" class="exam-picks"></div>
           <p id="examSimMax" class="exam-part-what"></p>
           <button type="button" id="examSimBtn" onclick="window.startExamSim()" class="speak-btn speak-btn-primary speak-start">🎓 Simulazione completa (parti 1–7)</button>
           <p class="exam-part-what">Durante la simulazione puoi anche saltare una parte con «⏭️ Salta parte».</p>
+        </div>
+        <div class="exam-sim-box">
+          <p class="exam-words-title">📚 Parole dell’esame</p>
+          <p class="exam-part-what">Flashcard e quiz solo con le parole delle lezioni scelte qui sopra. Le risposte contano nel ripasso e nelle statistiche.</p>
+          <div class="exam-words-row">
+            <label class="exam-f"><span>Quali parole</span><select id="examWordsSet" class="glass-input" onchange="window.renderExamWords()">
+              <option value="all">Tutte</option><option value="base">Senza le supplementari</option><option value="learning">Da ripassare</option><option value="new">Mai viste</option><option value="daily">Daily Talk</option></select></label>
+            <label class="exam-f"><span>Quante</span><select id="examWordsAmount" class="glass-input"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="all">Tutte</option></select></label>
+          </div>
+          <p id="examWordsInfo" class="exam-part-score" aria-live="polite"></p>
+          <div class="exam-words-row exam-words-go">
+            <label class="exam-f"><span>Verso delle carte</span><select id="examFlashMode" class="glass-input"><option value="zh_to_nat">Cinese → italiano</option><option value="nat_to_zh">Italiano → cinese</option><option value="py_to_nat">Pinyin → italiano</option></select></label>
+            <button type="button" id="examWordsFlash" class="speak-btn speak-btn-primary" onclick="window.startExamFlash()">🗂️ Flashcard</button>
+          </div>
+          <div class="exam-words-row exam-words-go">
+            <label class="exam-f"><span>Tipo di quiz</span><select id="examQuizType" class="glass-input"><option value="mix">Misto</option><option value="zh">Cinese → italiano</option><option value="nat">Italiano → cinese</option><option value="py">Pinyin e toni</option><option value="listen">Ascolto</option></select></label>
+            <button type="button" id="examWordsQuiz" class="speak-btn speak-btn-primary" onclick="window.startExamQuiz()">📝 Quiz</button>
+          </div>
         </div>
         <p id="examSummary" class="exam-summary"></p>
         <div id="examParts" class="exam-parts"></div>

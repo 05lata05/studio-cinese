@@ -957,5 +957,21 @@ window.I18N_EN = {
   "Su 90 punti delle parti 1–7 sarebbe circa {p}.": "Out of the 90 points of parts 1–7 that would be about {p}.",
   "Parti della simulazione (togli quelle che non vuoi fare)": "Mock exam parts (untick the ones you don't want to do)",
   "Durante la simulazione puoi anche saltare una parte con «⏭️ Salta parte».": "During the mock exam you can also skip a part with “⏭️ Skip part”.",
-  "⏭️ Salta parte": "⏭️ Skip part"
+  "⏭️ Salta parte": "⏭️ Skip part",
+  "📚 Parole dell’esame": "📚 Exam words",
+  "Parole dell’esame": "Exam words",
+  "Flashcard e quiz solo con le parole delle lezioni scelte qui sopra. Le risposte contano nel ripasso e nelle statistiche.": "Flashcards and quizzes using only words from the lessons chosen above. Your answers count towards review and statistics.",
+  "Quali parole": "Which words",
+  "Senza le supplementari": "Without supplementary words",
+  "Da ripassare": "To review",
+  "Mai viste": "Never seen",
+  "Verso delle carte": "Card direction",
+  "Pinyin → italiano": "Pinyin → English",
+  "Tipo di quiz": "Quiz type",
+  "Misto": "Mixed",
+  "🗂️ Flashcard": "🗂️ Flashcards",
+  "📝 Quiz": "📝 Quiz",
+  "{n} parole · {k} sapute · {l} da ripassare": "{n} words · {k} known · {l} to review",
+  "Nessuna parola per questa scelta.": "No words for this choice.",
+  "In Esame orale puoi fare flashcard e quiz solo con le parole delle lezioni d’esame, o con le espressioni del Daily Talk.": "In Oral exam you can do flashcards and quizzes using only words from the exam lessons, or the Daily Talk expressions."
 };

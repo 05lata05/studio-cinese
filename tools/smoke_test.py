@@ -367,6 +367,22 @@ def check_exam(browser, base, rep):
     page.evaluate("() => window.showView('sec-exam')")
     page.wait_for_timeout(300)
     rep.check(page.evaluate("() => document.querySelectorAll('#examParts .exam-part').length") == 8, "esame", "non ci sono le 8 parti dell'esame")
+    # parole dell'esame: solo lezioni scelte, quiz con 4 opzioni diverse e la giusta tra queste, flashcard complete
+    words = page.evaluate("""() => ({ all: examWords('all').length, max: Math.max(...examWords('all').map(v => v.lesson)),
+      base: examWords('base').length, daily: examWords('daily').filter(v => v.lesson).length })""")
+    rep.check(words["all"] > words["base"] > 100 and words["max"] == 14 and words["daily"] == 15, "esame", f"parole dell'esame sbagliate: {words}")
+    bad = page.evaluate("""() => { const pool = examWords('all'); return ['zh', 'nat', 'py', 'listen'].flatMap(ty => pool.concat(examWords('daily')).map(v => [ty, v.zh, examWordQuestion(v, ty, pool)]))
+      .filter(([, , q]) => q.o.length !== 4 || new Set(q.o).size !== 4 || !(q.a >= 0 && q.a < 4)).map(x => x[0] + ' ' + x[1]); }""")
+    rep.check(not bad, "esame", f"domande sulle parole non valide: {bad[:5]}")
+    page.select_option("#examWordsAmount", "10")
+    page.click("#examWordsQuiz")
+    rep.check(page.is_visible("#mqQuestionText") and page.evaluate("() => window.megaQuizState.questions.length") == 10, "esame", "il quiz sulle parole non parte")
+    page.click("#mq-opt-0")
+    rep.check(page.is_visible("#mqNextBtn"), "esame", "nel quiz sulle parole non compare «Continua»")
+    page.evaluate("() => { window.endMegaQuiz(false); window.showView('sec-exam'); }"); page.wait_for_timeout(200)
+    page.select_option("#examFlashMode", "nat_to_zh"); page.click("#examWordsFlash")
+    rep.check(page.is_visible("#fcQuizFlashcard") and page.evaluate("() => window.fcQuizState.cards.length") == 10, "esame", "le flashcard sulle parole non partono")
+    page.evaluate("() => { window.endFlashcardQuiz(false); window.showView('sec-exam'); }"); page.wait_for_timeout(200)
     for part, full in [(1, 10), (2, 6), (3, 30), (4, 10), (5, 10), (6, 14)]:
         page.evaluate(f"() => window.startExamPart({part})")
         n = page.evaluate("() => examState.items.length")
@@ -550,7 +566,7 @@ def check_tour(browser, base, rep):
       localStorage.setItem('studioCinese_SmokeTest__profile', JSON.stringify({ goal: 20, days: {}, tour: { v: 1, tongji: 'done' } })); }""")
     txt = page.inner_text("#tourLayer .tour-card") if page.is_visible("#tourLayer .tour-card") else ""
     rep.check("Novità" in txt, "novità", f"le novità non compaiono a chi aveva la versione precedente: {txt[:60]!r}")
-    for _ in range(10):
+    for _ in range(60):
         if not page.is_visible("#tourLayer .tour-card"):
             break
         page.click("#tourLayer .tour-btn-primary")
@@ -559,68 +575,75 @@ def check_tour(browser, base, rep):
     ctx.close()
 
 
-def main():
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        print("Manca Playwright: esegui  python -m pip install playwright")
-        return 2
-    show = "--show" in sys.argv
+CASES = [(c, l) for c in ("polimi", "tongji") for l in ("it", "en")]
+CHECKS = {"tutorial": check_tour, "pronuncia/audio": check_speech, "esame": check_exam,
+          "ascolto": check_listen, "assistente": check_assistant, "offline": check_offline}
+GROUPS = ["esame"] + [f"{c}/{l}" for c, l in CASES] + [k for k in CHECKS if k != "esame"]  # il più lungo per primo
+WORKERS = 5  # gruppi eseguiti insieme, ognuno con il suo browser e il suo server
+
+
+def run_group(name, show=False):
+    """Esegue un solo gruppo di controlli e restituisce (superati, problemi)."""
+    from playwright.sync_api import sync_playwright
     srv, port = start_server()
     base = f"http://127.0.0.1:{port}"
-    rep = Report()
-    errors = []
+    rep, errors = Report(), []
     with sync_playwright() as pw:
         browser = launch(pw, show)
-        for course in ("polimi", "tongji"):
-            for lang in ("it", "en"):
+        try:
+            if name in CHECKS:
+                CHECKS[name](browser, base, rep)
+            else:
+                course, lang = name.split("/")
                 ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=True,
                                           device_scale_factor=2, service_workers="block")
                 mock_supabase(ctx)
                 ctx.set_default_timeout(5000)  # un pulsante mancante fa fallire subito, senza attese lunghe
                 ctx.set_default_navigation_timeout(30000)  # il caricamento aspetta anche le librerie da internet
                 page = ctx.new_page()
-                where = f"{course}/{lang}"
-                page.on("pageerror", lambda e, w=where: errors.append(f"[{w}] errore JavaScript: {e}"))
-                page.on("console", lambda m, w=where: errors.append(f"[{w}] console: {m.text}")
-                        if m.type == "error" and not any(s in m.text for s in SW_NOISE) else None)
-                try:
-                    run_case(page, base, course, lang, rep)
-                except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
-                    rep.fails.append(f"[{where}] il test si è interrotto: {str(e).splitlines()[0]}")
-                ctx.close()
-        try:
-            check_tour(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[tutorial] il test si è interrotto: {str(e).splitlines()[0]}")
-        try:
-            check_speech(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[pronuncia/audio] il test si è interrotto: {str(e).splitlines()[0]}")
-        try:
-            check_exam(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[esame] il test si è interrotto: {str(e).splitlines()[0]}")
-        try:
-            check_listen(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[ascolto] il test si è interrotto: {str(e).splitlines()[0]}")
-        try:
-            check_assistant(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[assistente] il test si è interrotto: {str(e).splitlines()[0]}")
-        try:
-            check_offline(browser, base, rep)
-        except Exception as e:
-            rep.fails.append(f"[offline] il test si è interrotto: {str(e).splitlines()[0]}")
+                page.on("pageerror", lambda e: errors.append(f"[{name}] errore JavaScript: {e}"))
+                page.on("console", lambda m: errors.append(f"[{name}] console: {m.text}")
+                        if m.type == "error" and not any(x in m.text for x in SW_NOISE) else None)
+                run_case(page, base, course, lang, rep)
+        except Exception as e:  # un passaggio impossibile (es. pulsante mancante) è un errore
+            rep.fails.append(f"[{name}] il test si è interrotto: {str(e).splitlines()[0]}")
         browser.close()
     srv.shutdown()
+    return rep.passes, rep.fails + errors
 
-    rep.fails.extend(errors)
-    print(f"Test da telefono ({W}x{H}): {rep.passes} controlli superati, {len(rep.fails)} problemi.")
-    for f in rep.fails:
+
+def main():
+    import json
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        import playwright.sync_api  # noqa: F401
+    except ImportError:
+        print("Manca Playwright: esegui  python -m pip install playwright")
+        return 2
+    if "--only" in sys.argv:  # un gruppo solo (usato anche dai processi paralleli): --only esame
+        passes, fails = run_group(sys.argv[sys.argv.index("--only") + 1], "--show" in sys.argv)
+        if "--json" in sys.argv:
+            print("RISULTATO " + json.dumps([passes, fails]))
+            return 0
+        results = [(passes, fails)]
+    elif "--show" in sys.argv:  # con il browser visibile, un gruppo alla volta
+        results = [run_group(g, True) for g in GROUPS]
+    else:
+        def child(g):
+            r = subprocess.run([sys.executable, os.path.abspath(__file__), "--only", g, "--json"], capture_output=True,
+                               text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            line = next((x for x in r.stdout.splitlines() if x.startswith("RISULTATO ")), None)
+            if line is None:  # processo caduto: mai contarlo come superato
+                return 0, [f"[{g}] il test non è finito: {(r.stderr.strip().splitlines() or ['nessun messaggio'])[-1]}"]
+            return json.loads(line[len("RISULTATO "):])
+        with ThreadPoolExecutor(WORKERS) as pool:
+            results = list(pool.map(child, GROUPS))
+    passes, fails = sum(r[0] for r in results), [f for r in results for f in r[1]]
+    print(f"Test da telefono ({W}x{H}): {passes} controlli superati, {len(fails)} problemi.")
+    for f in fails:
         print("  ✗ " + f)
-    return 1 if rep.fails else 0
+    return 1 if fails else 0
 
 
 if __name__ == "__main__":

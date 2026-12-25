@@ -604,3 +604,11 @@ html.dark .exam-table td { border-color:rgba(255,255,255,.08); }
 html.dark .exam-sim-box { background:rgba(10,132,255,.12); }
 html.dark .exam-pick span { background:rgba(120,120,128,.3); color:#A1A1A6; }
 html.dark .exam-pick input:checked + span { background:#0A84FF; color:#fff; }
+/* Parole dell'esame */
+.exam-words-title { font-weight:700; color:#1D1D1F; }
+.exam-words-row { display:grid; grid-template-columns:3fr 2fr; gap:.6rem; margin-top:.6rem; align-items:end; }
+.exam-words-row > * { min-width:0; }
+.exam-words-go { grid-template-columns:minmax(0,1fr); }
+.exam-words-go .speak-btn { width:100%; }
+.exam-words-go .speak-btn:disabled { opacity:.45; }
+html.dark .exam-words-title { color:#F5F5F7; }
