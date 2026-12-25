@@ -367,10 +367,15 @@ def check_exam(browser, base, rep):
     page.evaluate("() => window.showView('sec-exam')")
     page.wait_for_timeout(300)
     rep.check(page.evaluate("() => document.querySelectorAll('#examParts .exam-part').length") == 8, "esame", "non ci sono le 8 parti dell'esame")
-    # parole dell'esame: solo lezioni scelte, quiz con 4 opzioni diverse e la giusta tra queste, flashcard complete
-    words = page.evaluate("""() => ({ all: examWords('all').length, max: Math.max(...examWords('all').map(v => v.lesson)),
-      base: examWords('base').length, daily: examWords('daily').filter(v => v.lesson).length })""")
-    rep.check(words["all"] > words["base"] > 100 and words["max"] == 14 and words["daily"] == 15, "esame", f"parole dell'esame sbagliate: {words}")
+    # parole dell'esame: solo la lista fissa (tutte trovate, con audio), qualunque siano le lezioni scelte e anche senza supplementari
+    words = page.evaluate("""() => { window.courseSettings.includeSupp = false;
+      const r = { daily: examWords('daily').length, lost: [], mute: examWords('all').filter(v => !window.hasRecordedAudio(v.zh)).map(v => v.zh), all: examWords('all').length };
+      for (const g in EXAM_WORD_LIST) { r[g] = examWords(g).length; EXAM_WORD_LIST[g].forEach(w => { if (!Array.isArray(w) && !examVocab(w)) r.lost.push(w); }); }
+      r.incomplete = examWords('all').filter(v => !v.py || !v.it || !v.en).map(v => v.zh);
+      window.courseSettings.includeSupp = true; return r; }""")
+    rep.check(words["daily"] == 15 and words["l13"] == 25 and not words["lost"] and not words["incomplete"] and words["all"] == words["daily"] + words["l13"] + words["mixed"] + words["talk"],
+              "esame", f"parole dell'esame sbagliate: {words}")
+    rep.check(not words["mute"], "esame", f"parole dell'esame senza audio: {words['mute']} — esegui tools/audio_inventory.py e tools/gen_audio.py")
     bad = page.evaluate("""() => { const pool = examWords('all'); return ['zh', 'nat', 'py', 'listen'].flatMap(ty => pool.concat(examWords('daily')).map(v => [ty, v.zh, examWordQuestion(v, ty, pool)]))
       .filter(([, , q]) => q.o.length !== 4 || new Set(q.o).size !== 4 || !(q.a >= 0 && q.a < 4)).map(x => x[0] + ' ' + x[1]); }""")
     rep.check(not bad, "esame", f"domande sulle parole non valide: {bad[:5]}")

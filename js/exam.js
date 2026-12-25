@@ -637,16 +637,46 @@ window.filmAddWords = function () {
 };
 
 // ─── Parole dell'esame: flashcard e quiz ─────────────────────────────────────
-// Vocaboli delle lezioni scelte in alto (o le espressioni del Daily Talk). Le flashcard sono il Memory (js/flashcards.js),
+// Solo i vocaboli della lista d'esame qui sotto (non le lezioni scelte in alto). Le flashcard sono il Memory (js/flashcards.js),
 // il quiz è il Mega-Quiz (js/megaquiz.js): risposte, ripasso dilazionato e statistiche funzionano come sempre.
+// Testo semplice = parola del vocabolario del corso; [cinese, pinyin, italiano, inglese, categoria] = non è nel vocabolario.
+const EXAM_WORD_LIST = {
+  // Parole supplementari delle lezioni 1-3 (le espressioni sono nel Daily Talk)
+  l13: ['汽车', '司机', '绿色', '打的', '日记', '记者', '读书', '树', '鸡', '猪', '马',
+    '鸡蛋', '香蕉', '护照', '跳舞', '花儿', '小孩儿', '果汁儿', '画儿',
+    '爷爷', '奶奶', '窗户', '豆腐', '木头', '也许'],
+  // Parte 5: numeri, prezzi, telefono, pesi, posizioni, luoghi
+  mixed: ['零', '一', '二', '三', '四', ['五', 'wǔ', 'cinque', 'five', 'Numeri'], '六', '七', '八', '九', ['十', 'shí', 'dieci', 'ten', 'Numeri'],
+    '百', ['千', 'qiān', 'mille', 'thousand', 'Numeri'],
+    '块', '毛', '分', ['元', 'yuán', 'yuan (nei prezzi scritti)', 'yuan (in written prices)', 'Prezzi'], ['角', 'jiǎo', '0,1 yuan (nei prezzi scritti)', '0.1 yuan (in written prices)', 'Prezzi'], '一共',
+    ['电话号码', 'diànhuà hàomǎ', 'numero di telefono', 'phone number', 'Telefono'],
+    '斤', ['半斤', 'bàn jīn', 'mezzo jin (250 g)', 'half a jin (250 g)', 'Pesi'], ['公斤', 'gōngjīn', 'chilo (1 kg)', 'kilogram', 'Pesi'], '苹果',
+    '左边', '右边', '上边', '下边', '旁边', '这儿', '那儿', '食堂', '教室', '宿舍', '图书馆',
+    ['三十五', 'sānshíwǔ', '35', '35', 'Esempi'], ['一百零五', 'yìbǎi líng wǔ', '105', '105', 'Esempi'],
+    ['三十五块八', 'sānshíwǔ kuài bā', '35,80 yuan', '35.80 yuan', 'Esempi'], ['两块', 'liǎng kuài', '2 yuan', '2 yuan', 'Esempi'], ['两斤半', 'liǎng jīn bàn', '2,5 jin', '2.5 jin', 'Esempi'],
+    ['苹果多少钱一斤？', 'Píngguǒ duōshao qián yì jīn?', 'Quanto costano le mele al jin?', 'How much are the apples per jin?', 'Frasi'],
+    ['食堂在宿舍的左边。', 'Shítáng zài sùshè de zuǒbian.', 'La mensa è a sinistra del dormitorio.', 'The canteen is to the left of the dormitory.', 'Frasi']],
+  // Parti 4 e 7: presentarsi e domande personali
+  talk: ['大家', '我', '叫', '是', '人', ['意大利', 'Yìdàlì', 'Italia', 'Italy', 'Paesi'], '今年', '岁', '生日', '月', '号', '留学生', '在', '中国', '学习', '汉语',
+    '住', '学校', ['每天', 'měi tiān', 'ogni giorno', 'every day', 'Tempo'], '点', '半', '上课', '下午', '常常', '去', '喜欢', '吃', '饺子', '也', '听', '音乐',
+    '有点儿', '难', '可是', '觉得', '很', '有意思', '什么', '名字', '哪', '国', '多大', '现在', '几', '今天', '星期', ['星期五', 'xīngqīwǔ', 'venerdì', 'Friday', 'Tempo'],
+    ['你叫什么名字？', 'Nǐ jiào shénme míngzi?', 'Come ti chiami?', 'What is your name?', 'Domande'],
+    ['你是哪国人？', 'Nǐ shì nǎ guó rén?', 'Di che paese sei?', 'Which country are you from?', 'Domande'],
+    ['你今年多大？', 'Nǐ jīnnián duō dà?', 'Quanti anni hai?', 'How old are you?', 'Domande'],
+    ['现在几点？', 'Xiànzài jǐ diǎn?', 'Che ore sono?', 'What time is it?', 'Domande'],
+    ['今天几月几号？', 'Jīntiān jǐ yuè jǐ hào?', 'Che data è oggi?', 'What is the date today?', 'Domande'],
+    ['今天星期几？', 'Jīntiān xīngqī jǐ?', 'Che giorno della settimana è oggi?', 'What day of the week is it today?', 'Domande'],
+    ['你的生日是几月几号？', 'Nǐ de shēngrì shì jǐ yuè jǐ hào?', 'Quand’è il tuo compleanno?', 'When is your birthday?', 'Domande']]
+};
 const examBare = s => String(s || '').replace(/[^㐀-鿿]/g, '');
+// La parola del vocabolario, se c'è, così conta nello stesso ripasso (tutte: anche le supplementari quando sono escluse altrove)
+const examVocab = zh => tongjiAllVocab().find(v => examBare(v.zh) === examBare(zh));
 function examWords(which) {
-  const all = window.getCombinedVocab().filter(v => typeof v.lesson === 'number');
-  if (which === 'daily') { // la parola del vocabolario, se c'è, così conta nello stesso ripasso
-    return examDaily().map(d => all.find(v => examBare(v.zh) === examBare(d[0])) || { zh: d[0], py: d[1], it: d[2], en: d[3] || d[2], cat: 'Espressioni' });
-  }
-  const words = all.filter(v => inExamRange(v.lesson));
-  if (which === 'base') return words.filter(v => !v.sup);
+  const own = ([zh, py, it, en, cat]) => examVocab(zh) || { zh, py, it, en: en || it, cat };
+  const group = g => g === 'daily' ? examDaily().map(d => own([d[0], d[1], d[2], d[3], 'Espressioni']))
+    : EXAM_WORD_LIST[g].map(w => Array.isArray(w) ? own(w) : examVocab(w)).filter(Boolean);
+  if (which === 'daily' || EXAM_WORD_LIST[which]) return group(which);
+  const seen = new Set(), words = ['daily', 'l13', 'mixed', 'talk'].flatMap(group).filter(v => !seen.has(wkey(v)) && seen.add(wkey(v)));
   if (which === 'learning') return words.filter(v => wordStatus(wkey(v)) === 'learning');
   if (which === 'new') return words.filter(v => !['known', 'learning'].includes(wordStatus(wkey(v))));
   return words;
@@ -665,8 +695,8 @@ function pickExamWords() {
   return amount === 'all' ? words : words.slice(0, parseInt(amount));
 }
 const examWordsLabel = () => {
-  if ($id('examWordsSet').value === 'daily') return 'Parole dell’esame · Daily Talk';
-  const [a, b] = examRange(); return `Parole dell’esame · L${a}${b !== a ? '–' + b : ''}`;
+  const names = { daily: 'Daily Talk', l13: 'L1–3', mixed: 'Parte 5', talk: 'Parti 4 e 7' }, set = $id('examWordsSet').value;
+  return 'Parole dell’esame' + (names[set] ? ' · ' + names[set] : '');
 };
 window.startExamFlash = function () {
   const words = pickExamWords(); if (!words.length) return;
@@ -693,8 +723,7 @@ function examWordQuestion(v, type, pool) {
 }
 window.startExamQuiz = function () {
   const words = pickExamWords(); if (!words.length) return;
-  const all = window.getCombinedVocab().filter(v => typeof v.lesson === 'number'), near = all.filter(v => inExamRange(v.lesson));
-  const pool = near.length >= 12 ? near : all, type = $id('examQuizType').value, label = examWordsLabel();
+  const pool = examWords('all'), type = $id('examQuizType').value, label = examWordsLabel();
   const questions = words.map(v => examWordQuestion(v, type, pool));
   openSection('sec-mega-quiz', 'icon-mega-quiz');
   startMegaQuizWith(questions, label);

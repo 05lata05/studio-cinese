@@ -960,9 +960,12 @@ window.I18N_EN = {
   "⏭️ Salta parte": "⏭️ Skip part",
   "📚 Parole dell’esame": "📚 Exam words",
   "Parole dell’esame": "Exam words",
-  "Flashcard e quiz solo con le parole delle lezioni scelte qui sopra. Le risposte contano nel ripasso e nelle statistiche.": "Flashcards and quizzes using only words from the lessons chosen above. Your answers count towards review and statistics.",
+  "Flashcard e quiz solo con i vocaboli da sapere per l’esame: Daily Talk, lezioni 1–3, esercizi misti e presentazione. Le risposte contano nel ripasso e nelle statistiche.": "Flashcards and quizzes using only the words you need for the exam: Daily Talk, lessons 1–3, mixed tasks and presentation. Your answers count towards review and statistics.",
   "Quali parole": "Which words",
-  "Senza le supplementari": "Without supplementary words",
+  "Tutta la lista": "Whole list",
+  "Lezioni 1–3: altre parole": "Lessons 1–3: other words",
+  "Esercizi misti (parte 5)": "Mixed tasks (part 5)",
+  "Presentarsi e domande (parti 4 e 7)": "Introducing yourself and questions (parts 4 and 7)",
   "Da ripassare": "To review",
   "Mai viste": "Never seen",
   "Verso delle carte": "Card direction",
@@ -973,5 +976,7 @@ window.I18N_EN = {
   "📝 Quiz": "📝 Quiz",
   "{n} parole · {k} sapute · {l} da ripassare": "{n} words · {k} known · {l} to review",
   "Nessuna parola per questa scelta.": "No words for this choice.",
-  "In Esame orale puoi fare flashcard e quiz solo con le parole delle lezioni d’esame, o con le espressioni del Daily Talk.": "In Oral exam you can do flashcards and quizzes using only words from the exam lessons, or the Daily Talk expressions."
+  "In Esame orale puoi fare flashcard e quiz solo con le parole dell’esame.": "In Oral exam you can do flashcards and quizzes using only the exam words.",
+  "Lista dei vocaboli d’esame": "Exam word list",
+  "In Esame orale, flashcard e quiz ora usano solo i vocaboli da sapere: Daily Talk, lezioni 1–3, esercizi misti e presentazione.": "In Oral exam, flashcards and quizzes now use only the words you need: Daily Talk, lessons 1–3, mixed tasks and presentation."
 };

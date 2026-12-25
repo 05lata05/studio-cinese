@@ -25,9 +25,11 @@ const FEATURES = [
   { v: 5, id: 'esame', sec: 'sec-exam', course: 'tongji', title: 'Esame orale', text: 'Le 8 parti dell’esame orale con i punti di ognuna: allenati su una parte alla volta (parole, brano, Daily Talk, domande, prezzi e numeri, traduzione, presentazione, film) o fai la simulazione completa.' },
   { v: 4, id: 'audio-offline', sec: 'sec-backup', title: 'Audio offline', text: 'In Account e backup puoi scaricare tutto l’audio sul telefono (circa 25 MB): così funziona tutto anche senza connessione.' },
   // Versione 6: parole dell'esame
-  { v: 6, id: 'parole-esame', sec: 'sec-exam', course: 'tongji', title: 'Parole dell’esame', text: 'In Esame orale puoi fare flashcard e quiz solo con le parole delle lezioni d’esame, o con le espressioni del Daily Talk.' }
+  { v: 6, id: 'parole-esame', sec: 'sec-exam', course: 'tongji', title: 'Parole dell’esame', text: 'In Esame orale puoi fare flashcard e quiz solo con le parole dell’esame.' },
+  // Versione 7: lista precisa dei vocaboli d'esame
+  { v: 7, id: 'lista-esame', sec: 'sec-exam', course: 'tongji', title: 'Lista dei vocaboli d’esame', text: 'In Esame orale, flashcard e quiz ora usano solo i vocaboli da sapere: Daily Talk, lezioni 1–3, esercizi misti e presentazione.' }
 ];
-const FEATURES_VERSION = 6;
+const FEATURES_VERSION = 7;
 
 // Giro della home del tutorial Tongji (un passo per riquadro)
 const TOUR_TILES = [

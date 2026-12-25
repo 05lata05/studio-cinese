@@ -19,6 +19,7 @@ JS_COLLECT = r"""async (course) => {
   const pool = course === 'tongji' ? window.expandGrammarDB(1, maxLesson()) : window.expandGrammarDB();
   pool.forEach(q => { if (q.audioText) add(q.audioText, ''); });
   if (course === 'tongji') {
+    examWords('all').forEach(v => add(v.zh, v.py));   // parole dell'esame orale che non sono nel vocabolario
     // pulsanti 🔊 delle lezioni, scheda per scheda
     for (const L of window.TONGJI_DATA.lessons) {
       for (const tab of ['vocab', 'grammar', 'dialogue', 'reading', 'extra']) {
